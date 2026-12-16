@@ -1,0 +1,80 @@
+/* ---------- Icons, sidebar polish and the DSA topics page ---------- */
+.app-icon { vertical-align: -0.125em; }
+.sidebar .nav-link { display: flex; align-items: center; gap: 0.7rem; }
+.sidebar .nav-icon { font-size: 1.1rem; flex: none; opacity: 0.95; }
+.sidebar-toggle { display: flex; align-items: center; justify-content: center; }
+.dsa-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 1.1rem; }
+.dsa-card { background: var(--surface); border: 3px solid var(--border); border-radius: 18px; box-shadow: 4px 4px 0 var(--border); padding: 1.1rem; display: flex; flex-direction: column; gap: 0.9rem; }
+.dsa-top { display: flex; gap: 0.8rem; align-items: flex-start; }
+.dsa-top h2 { margin: 0 0 0.15rem; font-size: 1.12rem; }
+.dsa-top p { margin: 0; font-size: 0.85rem; }
+.dsa-icon { flex: none; width: 48px; height: 48px; border-radius: 14px; border: 3px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 1.4rem; background: var(--primary-soft); box-shadow: 2px 2px 0 var(--border); }
+.dsa-sun .dsa-icon { background: #ffe7a0; }
+.dsa-coral .dsa-icon { background: #ffd0ca; }
+.dsa-mint .dsa-icon { background: #c5f1de; }
+.dsa-sky .dsa-icon { background: #cfe5ff; }
+.dsa-card .btn { align-self: flex-start; margin-top: auto; }
+.rv-head h2 .app-icon, .rt-bar-title h1 .app-icon { margin-right: 0.4rem; }
+
+/* ---------- Search bar ---------- */
+.searchbar { position: relative; display: flex; align-items: center; max-width: 340px; width: 100%; margin: 0 0 1rem; }
+.searchbar-icon { position: absolute; left: 0.75rem; font-size: 0.95rem; color: var(--muted); pointer-events: none; }
+.searchbar-input { width: 100%; box-sizing: border-box; margin: 0; padding: 0.4rem 2.1rem 0.4rem 2.2rem; border: 2.5px solid var(--border); border-radius: 12px; background: #fff; font: inherit; font-size: 0.88rem; font-weight: 700; box-shadow: 2px 2px 0 var(--border); }
+.searchbar-input:focus { outline: 3px solid var(--primary); outline-offset: 2px; }
+.searchbar-input::-webkit-search-cancel-button { display: none; }
+.searchbar-clear { position: absolute; right: 0.4rem; width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--border); background: var(--surface-2); cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; padding: 0; }
+.searchbar-clear:hover { background: var(--sun); }
+.filters .searchbar { max-width: none; margin: 0; flex: 2 1 260px; }
+.no-match { text-align: center; padding: 2rem 1rem; }
+
+/* ---------- Study order ---------- */
+.dsa-phase { margin-bottom: 1.8rem; }
+.dsa-phase-title { font-size: 1.15rem; margin: 0 0 0.2rem; display: inline-block; background: var(--sun); border: 2.5px solid var(--border); border-radius: 10px; padding: 0.15rem 0.7rem; box-shadow: 2px 2px 0 var(--border); }
+.dsa-phase > .muted { margin: 0.4rem 0 0.8rem; }
+.rv-phase { margin: 1.4rem 0 0.4rem; }
+
+/* ---------- Dashboard: study phases ---------- */
+.phase-list { display: flex; flex-direction: column; gap: 1rem; }
+.phase-row { border: 2.5px solid var(--border); border-radius: 14px; padding: 0.7rem 0.9rem; background: var(--surface-2, #fff8e7); display: flex; flex-direction: column; gap: 0.45rem; }
+.phase-done { background: #e4f8e1; }
+.phase-topics { gap: 0.4rem; }
+.phase-topic { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.2rem 0.6rem; border: 2px solid var(--border); border-radius: 999px; background: #fff; font-size: 0.82rem; font-weight: 700; text-decoration: none; color: inherit; }
+.phase-topic:hover { background: var(--sun); }
+
+/* ---------- Compact sidebar header and footer ---------- */
+.sidebar { padding: 0.8rem 0.8rem 0.7rem; gap: 0.5rem; }
+.sidebar .brand { padding: 0 0.2rem 0.45rem; gap: 0.55rem; }
+.sidebar .brand-mark { width: 30px; height: 30px; border-radius: 9px; font-size: 0.85rem; border-width: 2.5px; box-shadow: 2px 2px 0 var(--border); }
+.sidebar .brand strong { display: block; font-size: 0.9rem; line-height: 1.15; }
+.sidebar .brand small { font-size: 0.7rem; line-height: 1.1; }
+.sidebar .sidebar-toggle { width: 26px; height: 26px; border-radius: 8px; font-size: 0.75rem; }
+.sidebar .sidebar-heading { margin-top: 0.45rem; }
+.sidebar .sidebar-footer { padding: 0.45rem 0.55rem 0.5rem; border-radius: 10px; }
+.sidebar .sidebar-footer small { font-size: 0.68rem; margin-bottom: 0.25rem; line-height: 1.1; }
+.sidebar .countdown-compact { gap: 0.25rem; }
+.sidebar .countdown-compact .countdown-part { padding: 0.15rem 0.1rem 0.2rem; border-width: 1.5px; border-radius: 8px; }
+.sidebar .countdown-compact .countdown-part strong { font-size: 0.95rem; line-height: 1.1; }
+.sidebar .countdown-compact .countdown-part span { font-size: 0.5rem; line-height: 1; }
+
+/* ---------- Sign in / sign up ---------- */
+.auth-page { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 1.5rem; background: var(--bg); }
+.auth-card { width: min(440px, 100%); background: #fff; border: 3px solid var(--border); border-radius: 20px; box-shadow: 6px 6px 0 var(--border); padding: 1.6rem 1.7rem 1.4rem; }
+.auth-brand { display: flex; align-items: center; gap: 0.7rem; margin-bottom: 1rem; }
+.auth-brand strong { display: block; }
+.auth-brand small { color: var(--muted); }
+.auth-brand .brand-mark { width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center; font-weight: 800; }
+.auth-card h1 { margin: 0 0 0.25rem; font-size: 1.6rem; }
+.auth-card form { display: flex; flex-direction: column; gap: 0.9rem; margin-top: 1.1rem; }
+.auth-card label { display: block; font-weight: 800; font-size: 0.9rem; margin: 0; }
+.auth-card input { width: 100%; box-sizing: border-box; margin-top: 0.3rem; padding: 0.65rem 0.8rem; border: 2.5px solid var(--border); border-radius: 12px; font: inherit; font-weight: 600; background: #fff; }
+.auth-card input:focus { outline: 3px solid var(--primary); outline-offset: 2px; }
+.auth-password { position: relative; display: block; }
+.auth-password input { padding-right: 2.6rem; }
+.auth-eye { position: absolute; right: 0.5rem; top: 50%; transform: translateY(-35%); width: 30px; height: 30px; border: 0; background: none; cursor: pointer; font-size: 1.05rem; }
+.auth-submit { width: 100%; padding: 0.7rem; font-size: 1rem; }
+.auth-switch { text-align: center; margin: 1.1rem 0 0; }
+
+/* ---------- Account row in the sidebar ---------- */
+.sidebar .account { display: flex; align-items: center; gap: 0.45rem; margin-bottom: 0.4rem; font-size: 0.78rem; }
+.sidebar .account-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 800; }
+.sidebar .account .btn { padding: 0.15rem 0.5rem; font-size: 0.72rem; display: inline-flex; align-items: center; gap: 0.25rem; }

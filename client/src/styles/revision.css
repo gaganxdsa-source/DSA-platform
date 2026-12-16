@@ -1,0 +1,30 @@
+/* ---------- Revision: sliding video rows ---------- */
+.rv-row { margin-bottom: 1.6rem; }
+.rv-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin-bottom: 0.5rem; }
+.rv-head h2 { margin: 0; font-size: 1.25rem; }
+.rv-frame { position: relative; }
+.rv-strip { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x proximity; scroll-behavior: smooth; padding: 6px 4px 14px; scrollbar-width: none; }
+.rv-strip::-webkit-scrollbar { display: none; }
+.rv-tile { flex: none; width: 210px; scroll-snap-align: start; text-align: left; font: inherit; color: var(--text); background: none; border: 0; padding: 0; cursor: pointer; display: flex; flex-direction: column; gap: 4px; transition: transform 0.18s; }
+.rv-tile:hover:not(:disabled) { transform: scale(1.06) translateY(-2px); }
+.rv-poster { position: relative; height: 118px; border: 3px solid var(--border); border-radius: 14px; box-shadow: 3px 3px 0 var(--border); display: flex; align-items: center; justify-content: center; background: var(--primary-soft); overflow: hidden; }
+.rv-sun .rv-poster { background: #ffe7a0; }
+.rv-coral .rv-poster { background: #ffd0ca; }
+.rv-mint .rv-poster { background: #c5f1de; }
+.rv-sky .rv-poster { background: #cfe5ff; }
+.rv-lilac .rv-poster { background: #ddd3ff; }
+.rv-thumb { position: absolute; inset: 0; }
+.rv-thumb-video { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+.rv-num { position: absolute; left: 8px; top: 6px; min-width: 26px; text-align: center; font-size: 0.85rem; font-weight: 900; color: #fff; background: rgba(35, 26, 61, 0.78); border-radius: 8px; padding: 2px 6px; }
+.rv-play { position: relative; width: 46px; height: 46px; border-radius: 50%; background: #fff; border: 3px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 1.1rem; padding-left: 3px; box-sizing: border-box; }
+.rv-name { font-weight: 800; font-size: 0.92rem; line-height: 1.2; }
+.rv-sub { font-size: 0.76rem; font-weight: 700; color: var(--muted); }
+.rv-locked { cursor: not-allowed; opacity: 0.55; }
+.rv-locked .rv-poster { background: #e4e0ee; }
+.rv-arrow { position: absolute; top: 46px; z-index: 3; width: 38px; height: 38px; border-radius: 50%; border: 3px solid var(--border); background: #fff; font: inherit; font-size: 1.4rem; font-weight: 900; line-height: 1; cursor: pointer; box-shadow: 2px 2px 0 var(--border); opacity: 0; transition: opacity 0.15s; }
+.rv-frame:hover .rv-arrow { opacity: 1; }
+.rv-left { left: -12px; }
+.rv-right { right: -12px; }
+.rv-overlay { position: fixed; inset: 0; z-index: 60; background: rgba(35, 26, 61, 0.72); display: flex; align-items: center; justify-content: center; padding: 1.5rem; }
+.rv-modal { width: min(960px, 100%); max-height: 100%; overflow: auto; background: var(--surface); border: 3px solid var(--border); border-radius: 18px; box-shadow: 6px 6px 0 var(--border); padding: 1rem; }
+.rv-modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.7rem; gap: 1rem; }

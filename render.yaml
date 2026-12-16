@@ -1,0 +1,33 @@
+# Render Blueprint: Render reads this file when you create a "Blueprint" from the GitHub repo.
+services:
+  - type: web
+    name: infosys-prep
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: HOST
+        value: 0.0.0.0
+      # Paste your MongoDB Atlas connection string in the Render dashboard (it is a secret).
+      - key: MONGO_URI
+        sync: false
+      # Render generates a long random value for you, once.
+      - key: JWT_SECRET
+        generateValue: true
+      - key: EXAM_DATE
+        value: 2026-12-20T08:45:00+05:30
+      - key: APP_TIMEZONE
+        value: Asia/Kolkata
+      # Set this to "false" in the Render dashboard after you have created your own account.
+      - key: ALLOW_SIGNUP
+        value: "true"
+      - key: SESSION_DAYS
+        value: "30"
+      - key: ENABLE_CODE_RUNNER
+        value: "true"
+      - key: CODE_RUNS_PER_MINUTE
+        value: "20"

@@ -1,0 +1,15 @@
+# dependencies and builds
+node_modules
+dist
+
+# secrets and local settings: never commit these
+.env
+.env.*
+!.env.example
+
+# unpacked course videos (several GB) and other local caches
+server/.media-cache
+
+# logs and OS files
+*.log
+.DS_Store
