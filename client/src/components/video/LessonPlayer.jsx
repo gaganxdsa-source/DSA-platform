@@ -3,6 +3,8 @@ import { api } from '../../api/index.js';
 import { VideoParts } from '../../models/VideoParts.js';
 import { Formatter } from '../../models/Formatter.js';
 import { Loader } from '../common/Loader.jsx';
+import { AppIcon } from '../common/AppIcon.jsx';
+import { notifications } from '../../services/NotificationService.js';
 
 const SPEEDS = [1, 1.25, 1.5, 2];
 
@@ -44,6 +46,32 @@ export class LessonPlayer extends Component {
     element.currentTime = this.state.parts.parts[index].start;
     this.setState({ activePart: index, partDone: false });
     element.play();
+  };
+
+  /** Draws the current frame onto a canvas and saves it, with the lecture and the moment, in the Screenshots section. */
+  takeScreenshot = async () => {
+    const element = this.video.current;
+    if (!element || !element.videoWidth || this.state.saving) return;
+    this.setState({ saving: true });
+    try {
+      const scale = Math.min(1, 1280 / element.videoWidth);
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(element.videoWidth * scale);
+      canvas.height = Math.round(element.videoHeight * scale);
+      canvas.getContext('2d').drawImage(element, 0, 0, canvas.width, canvas.height);
+      let quality = 0.85;
+      let dataUrl = canvas.toDataURL('image/jpeg', quality);
+      while (dataUrl.length > 900000 && quality > 0.4) {
+        quality -= 0.15;
+        dataUrl = canvas.toDataURL('image/jpeg', quality);
+      }
+      await api.screenshots.add(this.props.lessonKey, element.currentTime, dataUrl);
+      notifications.toast(`Screenshot saved at ${Formatter.clock(element.currentTime)}. Find it under Screenshots in the sidebar.`, 'success');
+    } catch (error) {
+      notifications.toast(error.message || 'Could not save the screenshot', 'error');
+    } finally {
+      this.setState({ saving: false });
+    }
   };
 
   setSpeed = (speed) => {
@@ -109,6 +137,9 @@ export class LessonPlayer extends Component {
               {value}x
             </button>
           ))}
+          <button type="button" className="btn btn-small screenshot-btn" onClick={this.takeScreenshot} disabled={this.state.saving} title="Save the current frame to your Screenshots">
+            <AppIcon name="camera" /> {this.state.saving ? 'Saving...' : 'Screenshot'}
+          </button>
         </div>
         {this.renderParts()}
       </div>

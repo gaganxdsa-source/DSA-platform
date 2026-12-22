@@ -18,7 +18,7 @@ export class MockHistoryCard extends Component {
         }
       >
         {finished.length === 0 ? (
-          <EmptyState title="No mock taken yet">Do one full 3-problem mock before exam day, or a shorter one today.</EmptyState>
+          <EmptyState title="No mock taken yet">Try one full 3-problem mock when you want a timed challenge, or a shorter one today.</EmptyState>
         ) : (
           <ul className="plain-list">
             {finished.map((mock) => (

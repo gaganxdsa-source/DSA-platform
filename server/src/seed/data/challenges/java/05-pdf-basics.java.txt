@@ -1,0 +1,489 @@
+### pdf-dp-tribonacci
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int n = in.nextInt();
+        long[] dp = new long[Math.max(3, n)];
+        dp[2] = 1;                                              // 0, 0, 1, then each is the sum of the last three
+        for (int i = 3; i < n; i++) dp[i] = dp[i - 1] + dp[i - 2] + dp[i - 3];
+        StringBuilder out = new StringBuilder();
+        for (int i = 0; i < n; i++) out.append(i > 0 ? " " : "").append(dp[i]);
+        System.out.println(out);
+    }
+}
+### pdf-dp-balanced-parentheses
+import java.util.*;
+
+public class Main {
+    static int n;
+    static StringBuilder out = new StringBuilder();
+
+    static void solve(int opened, int closed, StringBuilder text) {
+        if (opened == n && closed == n) {
+            out.append(text).append('\n');
+            return;
+        }
+        if (opened < n) {
+            text.append('(');
+            solve(opened + 1, closed, text);
+            text.deleteCharAt(text.length() - 1);
+        }
+        if (closed < opened) {
+            text.append(')');
+            solve(opened, closed + 1, text);
+            text.deleteCharAt(text.length() - 1);
+        }
+    }
+
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        n = in.nextInt();
+        solve(0, 0, new StringBuilder());
+        System.out.print(out);
+    }
+}
+### pdf-dp-stock-fee
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int n = in.nextInt();
+        long fee = in.nextLong();
+        long[] p = new long[n];
+        for (int i = 0; i < n; i++) p[i] = in.nextLong();
+        long cash = 0, hold = -p[0];                            // best profit with no stock / holding a stock
+        for (int i = 1; i < n; i++) {
+            cash = Math.max(cash, hold + p[i] - fee);           // sell today (pay the fee)
+            hold = Math.max(hold, cash - p[i]);                 // buy today
+        }
+        System.out.println(cash);
+    }
+}
+### pdf-dp-longest-path-matrix
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int n = in.nextInt(), m = in.nextInt();
+        int[][] a = new int[n][m];
+        for (int i = 0; i < n; i++)
+            for (int j = 0; j < m; j++) a[i][j] = in.nextInt();
+        int[][] dp = new int[n][m];                             // longest path that starts at (i, j)
+        for (int i = n - 1; i >= 0; i--) {
+            for (int j = m - 1; j >= 0; j--) {
+                int best = 0;
+                if (j + 1 < m && a[i][j + 1] > a[i][j]) best = Math.max(best, dp[i][j + 1]);
+                if (i + 1 < n && a[i + 1][j] > a[i][j]) best = Math.max(best, dp[i + 1][j]);
+                dp[i][j] = 1 + best;
+            }
+        }
+        System.out.println(dp[0][0]);
+    }
+}
+### pdf-dp-count-parentheses
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int n = in.nextInt();
+        long[] dp = new long[n + 1];                            // Catalan numbers
+        dp[0] = 1;
+        for (int i = 1; i <= n; i++)
+            for (int k = 0; k < i; k++)
+                dp[i] += dp[k] * dp[i - 1 - k];                 // k pairs inside the first "(...)", the rest after it
+        System.out.println(dp[n]);
+    }
+}
+### pdf-dp-equal-partition
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int n = in.nextInt();
+        int[] nums = new int[n];
+        int total = 0;
+        for (int i = 0; i < n; i++) { nums[i] = in.nextInt(); total += nums[i]; }
+        if (total % 2 != 0) {
+            System.out.println("NO");
+            return;
+        }
+        int target = total / 2;
+        boolean[] can = new boolean[target + 1];
+        can[0] = true;
+        for (int x : nums)
+            for (int s = target; s >= x; s--)
+                if (can[s - x]) can[s] = true;
+        System.out.println(can[target] ? "YES" : "NO");
+    }
+}
+### pdf-dp-mountain-array
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int n = in.nextInt();
+        int[] a = new int[n];
+        for (int i = 0; i < n; i++) a[i] = in.nextInt();
+        int[] inc = new int[n], dec = new int[n];
+        Arrays.fill(inc, 1);
+        Arrays.fill(dec, 1);
+        for (int i = 0; i < n; i++)                             // longest increasing run ending at i
+            for (int j = 0; j < i; j++)
+                if (a[j] < a[i]) inc[i] = Math.max(inc[i], inc[j] + 1);
+        for (int i = n - 1; i >= 0; i--)                        // longest decreasing run starting at i
+            for (int j = n - 1; j > i; j--)
+                if (a[j] < a[i]) dec[i] = Math.max(dec[i], dec[j] + 1);
+        int best = 0;
+        for (int i = 0; i < n; i++)
+            if (inc[i] > 1 && dec[i] > 1) best = Math.max(best, inc[i] + dec[i] - 1);   // i is the peak
+        System.out.println(n - best);
+    }
+}
+### pdf-dp-box-stacking
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int n = in.nextInt();
+        int[][] c = new int[n][3];
+        for (int i = 0; i < n; i++) {
+            for (int k = 0; k < 3; k++) c[i][k] = in.nextInt();
+            Arrays.sort(c[i]);                                  // rotate each cuboid so that its sides are sorted
+        }
+        Arrays.sort(c, (x, y) -> x[0] != y[0] ? x[0] - y[0] : x[1] != y[1] ? x[1] - y[1] : x[2] - y[2]);
+        long[] dp = new long[n];                                // tallest stack with cuboid i on top
+        long best = 0;
+        for (int i = 0; i < n; i++) {
+            dp[i] = c[i][2];
+            for (int j = 0; j < i; j++)
+                if (c[j][0] <= c[i][0] && c[j][1] <= c[i][1] && c[j][2] <= c[i][2])
+                    dp[i] = Math.max(dp[i], dp[j] + c[i][2]);
+            best = Math.max(best, dp[i]);
+        }
+        System.out.println(best);
+    }
+}
+### pdf-tc-nested-doubling
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        long n = in.nextLong();
+        long outer = n - n / 2 + 1;                             // i runs from n/2 to n
+        long inner = 0;
+        for (long j = 2; j <= n; j *= 2) inner++;               // j doubles: about log n times
+        System.out.println(outer * inner * (n / 2));
+    }
+}
+### pdf-tc-multiply-loop
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        long n = in.nextLong(), k = in.nextLong();
+        long i = 1, count = 0;
+        while (i < n) {
+            i *= k;                                             // i grows by a factor of k each time
+            count++;
+        }
+        System.out.println(count);
+    }
+}
+### pdf-tc-floor-sqrt
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        long x = in.nextLong();
+        long lo = 0, hi = 2_000_000_000L, ans = 0;
+        while (lo <= hi) {                                      // binary search on the answer
+            long mid = (lo + hi) / 2;
+            if (mid * mid <= x) {
+                ans = mid;
+                lo = mid + 1;
+            } else {
+                hi = mid - 1;
+            }
+        }
+        System.out.println(ans);
+    }
+}
+### pdf-tc-triangle-loop
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int n = in.nextInt();
+        long a = 0;
+        for (int i = 0; i < n; i++)
+            for (int j = n; j > i; j--)
+                a = a + i + j;
+        System.out.println(a);
+    }
+}
+### pdf-sort-descending
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int n = in.nextInt();
+        long[] a = new long[n];
+        for (int i = 0; i < n; i++) a[i] = in.nextLong();
+        // Bubble sort, descending: swap neighbours when the left one is SMALLER.
+        // (Selection sort: pick the biggest of the rest. Insertion sort: slide each card left. Same flip.)
+        for (int i = 0; i < n - 1; i++) {
+            for (int j = 0; j < n - 1 - i; j++) {
+                if (a[j] < a[j + 1]) {
+                    long t = a[j]; a[j] = a[j + 1]; a[j + 1] = t;
+                }
+            }
+        }
+        StringBuilder out = new StringBuilder();
+        for (int i = 0; i < n; i++) out.append(i > 0 ? " " : "").append(a[i]);
+        System.out.println(out);
+    }
+}
+### pdf-sort-counting-desc
+import java.io.*;
+
+public class Main {
+    public static void main(String[] args) throws IOException {
+        StreamTokenizer in = new StreamTokenizer(new BufferedInputStream(System.in));
+        in.nextToken();
+        int n = (int) in.nval;
+        int[] count = new int[1001];                            // count[v] = how often v appears
+        for (int i = 0; i < n; i++) {
+            in.nextToken();
+            count[(int) in.nval]++;
+        }
+        StringBuilder out = new StringBuilder();
+        for (int v = 1000; v >= 0; v--)                         // walk the table from the biggest value down
+            for (int c = 0; c < count[v]; c++) out.append(out.length() > 0 ? " " : "").append(v);
+        System.out.println(out);
+    }
+}
+### pdf-dc-merge-sort-strings
+import java.util.*;
+
+public class Main {
+    static void mergeSort(String[] a, String[] tmp, int lo, int hi) {
+        if (hi - lo <= 1) return;                               // one word is already sorted
+        int mid = (lo + hi) / 2;
+        mergeSort(a, tmp, lo, mid);                             // sort each half
+        mergeSort(a, tmp, mid, hi);
+        int i = lo, j = mid, k = lo;
+        while (i < mid && j < hi) tmp[k++] = a[i].compareTo(a[j]) <= 0 ? a[i++] : a[j++];   // merge
+        while (i < mid) tmp[k++] = a[i++];
+        while (j < hi) tmp[k++] = a[j++];
+        System.arraycopy(tmp, lo, a, lo, hi - lo);
+    }
+
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int n = in.nextInt();
+        String[] a = new String[n];
+        for (int i = 0; i < n; i++) a[i] = in.next();
+        mergeSort(a, new String[n], 0, n);
+        System.out.println(String.join(" ", a));
+    }
+}
+### pdf-dc-majority-element
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int n = in.nextInt();
+        String candidate = null;
+        int count = 0;
+        for (int i = 0; i < n; i++) {                           // Boyer-Moore voting
+            String x = in.next();
+            if (count == 0) candidate = x;
+            count += x.equals(candidate) ? 1 : -1;
+        }
+        System.out.println(candidate);
+    }
+}
+### pdf-str-count-vowels
+import java.io.*;
+
+public class Main {
+    public static void main(String[] args) throws IOException {
+        String s = new BufferedReader(new InputStreamReader(System.in)).readLine();
+        int count = 0;
+        for (char ch : s.toCharArray())
+            if (ch == 'a' || ch == 'e' || ch == 'i' || ch == 'o' || ch == 'u') count++;
+        System.out.println(count);
+    }
+}
+### pdf-str-equals
+import java.io.*;
+
+public class Main {
+    public static void main(String[] args) throws IOException {
+        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
+        String a = br.readLine();
+        String b = br.readLine();
+        System.out.println(a.equals(b) ? "true" : "false");     // equals compares the text; == compares objects
+    }
+}
+### pdf-str-remove-char
+import java.io.*;
+
+public class Main {
+    public static void main(String[] args) throws IOException {
+        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
+        String s = br.readLine();
+        String c = br.readLine();
+        System.out.println(s.replace(c, ""));
+    }
+}
+### pdf-2d-count-sevens
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int r = in.nextInt(), c = in.nextInt();
+        int count = 0;
+        for (int i = 0; i < r; i++)
+            for (int j = 0; j < c; j++)
+                if (in.nextInt() == 7) count++;
+        System.out.println(count);
+    }
+}
+### pdf-2d-second-row-sum
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int r = in.nextInt(), c = in.nextInt();
+        long[][] a = new long[r][c];
+        for (int i = 0; i < r; i++)
+            for (int j = 0; j < c; j++) a[i][j] = in.nextLong();
+        long sum = 0;
+        for (int j = 0; j < c; j++) sum += a[1][j];             // row 1 is the second row
+        System.out.println(sum);
+    }
+}
+### pdf-bit-xor-itself
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int x = in.nextInt();
+        System.out.println(x ^ x);                              // every bit matches itself, so the answer is 0
+    }
+}
+### pdf-bit-swap-xor
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int a = in.nextInt(), b = in.nextInt();
+        a ^= b;                                                 // a now holds a XOR b
+        b ^= a;                                                 // b is now the old a
+        a ^= b;                                                 // a is now the old b
+        System.out.println(a + " " + b);
+    }
+}
+### pdf-bit-add-one
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int n = in.nextInt();
+        System.out.println(-(~n));                              // ~n = -n - 1, so -(~n) = n + 1
+    }
+}
+### pdf-bit-to-lower
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        String s = in.next();
+        StringBuilder out = new StringBuilder();
+        for (char ch : s.toCharArray()) out.append((char) (ch | 32));   // setting the 32-bit makes a letter lowercase
+        System.out.println(out);
+    }
+}
+### pdf-al-monotonic
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int n = in.nextInt();
+        int[] a = new int[n];
+        for (int i = 0; i < n; i++) a[i] = in.nextInt();
+        boolean up = false, down = false;
+        for (int i = 0; i + 1 < n; i++) {
+            if (a[i] < a[i + 1]) up = true;
+            if (a[i] > a[i + 1]) down = true;
+        }
+        System.out.println(up && down ? "false" : "true");      // monotonic: it never goes both ways
+    }
+}
+### pdf-al-lonely-numbers
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int n = in.nextInt();
+        Map<Integer, Integer> count = new TreeMap<>();
+        for (int i = 0; i < n; i++) count.merge(in.nextInt(), 1, Integer::sum);
+        List<Integer> res = new ArrayList<>();
+        for (Map.Entry<Integer, Integer> e : count.entrySet()) {
+            int x = e.getKey();
+            if (e.getValue() == 1 && !count.containsKey(x - 1) && !count.containsKey(x + 1)) res.add(x);
+        }
+        if (res.isEmpty()) {
+            System.out.println(-1);
+        } else {
+            StringBuilder out = new StringBuilder();
+            for (int i = 0; i < res.size(); i++) out.append(i > 0 ? " " : "").append(res.get(i));
+            System.out.println(out);
+        }
+    }
+}
+### pdf-al-most-frequent-after-key
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int n = in.nextInt(), key = in.nextInt();
+        int[] a = new int[n];
+        for (int i = 0; i < n; i++) a[i] = in.nextInt();
+        Map<Integer, Integer> count = new HashMap<>();
+        for (int i = 0; i + 1 < n; i++)
+            if (a[i] == key) count.merge(a[i + 1], 1, Integer::sum);   // what comes right after the key
+        int bestValue = 0, bestCount = 0;
+        for (Map.Entry<Integer, Integer> e : count.entrySet()) {
+            if (e.getValue() > bestCount || (e.getValue() == bestCount && e.getKey() < bestValue)) {
+                bestValue = e.getKey();
+                bestCount = e.getValue();
+            }
+        }
+        System.out.println(bestValue);
+    }
+}

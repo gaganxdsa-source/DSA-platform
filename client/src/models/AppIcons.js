@@ -6,9 +6,9 @@ import {
   QuestionCircleOutlined, RiseOutlined, RocketOutlined, ShareAltOutlined, SortAscendingOutlined, StarOutlined,
   SwapOutlined, TableOutlined, ThunderboltOutlined, TrophyOutlined, UnorderedListOutlined, VideoCameraOutlined,
   RetweetOutlined, RollbackOutlined, DeploymentUnitOutlined, WarningOutlined, EnvironmentOutlined, PauseOutlined, ReloadOutlined, ArrowLeftOutlined, ArrowRightOutlined,
-  EditOutlined, ReadOutlined, SearchOutlined, BranchesOutlined,
+  EditOutlined, CameraOutlined, DeleteOutlined, ReadOutlined, SearchOutlined, BranchesOutlined,
   FullscreenOutlined, FullscreenExitOutlined,
-  DownOutlined, EyeOutlined, EyeInvisibleOutlined, LogoutOutlined, UserOutlined,
+  DownOutlined, StarFilled, EyeOutlined, EyeInvisibleOutlined, LogoutOutlined, UserOutlined,
 } from '@ant-design/icons';
 
 /** The one place that says which Ant Design icon stands for what in the app. */
@@ -34,6 +34,10 @@ export class AppIcons {
     warning: WarningOutlined,
     goal: AimOutlined,
     star: StarOutlined,
+    camera: CameraOutlined,
+    delete: DeleteOutlined,
+    bookmark: StarOutlined,
+    bookmarked: StarFilled,
     trophy: TrophyOutlined,
     pin: EnvironmentOutlined,
     search: SearchOutlined,

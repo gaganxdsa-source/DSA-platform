@@ -4,16 +4,16 @@ import { api } from '../../api/index.js';
 import { Sidebar } from './Sidebar.jsx';
 import { AppIcon } from '../common/AppIcon.jsx';
 import { NotificationHost } from '../common/NotificationHost.jsx';
+import { bookmarkService } from '../../services/BookmarkService.js';
 import { sessionService } from '../../services/SessionService.js';
 import { navigationService } from '../../services/NavigationService.js';
 import { notifications } from '../../services/NotificationService.js';
-import { ExamCountdown } from './ExamCountdown.jsx';
 
 const STORAGE_KEY = 'infosys-prep:sidebar-hidden';
 
-/** App shell: slide-away sidebar with the live exam countdown, page content on the right. */
+/** App shell: slide-away sidebar page content on the right. */
 export class AppLayout extends Component {
-  state = { exam: null, hidden: AppLayout.readPreference(), user: sessionService.user, checking: !sessionService.user };
+  state = { hidden: AppLayout.readPreference(), user: sessionService.user, checking: !sessionService.user };
 
   mounted = false;
 
@@ -39,12 +39,7 @@ export class AppLayout extends Component {
     }
     if (!this.mounted) return;
     this.setState({ user: sessionService.user, checking: false });
-    try {
-      const exam = await api.dashboard.exam();
-      if (this.mounted) this.setState({ exam });
-    } catch {
-      if (this.mounted) this.setState({ exam: null });
-    }
+    bookmarkService.load();
   }
 
   componentWillUnmount() {
@@ -78,6 +73,7 @@ export class AppLayout extends Component {
     }
     this.unsubscribe?.();
     sessionService.clear();
+    bookmarkService.clear();
     navigationService.navigate('/login');
     notifications.success('You have signed out.');
   };
@@ -93,7 +89,7 @@ export class AppLayout extends Component {
   };
 
   render() {
-    const { exam, hidden, user, checking } = this.state;
+    const { hidden, user, checking } = this.state;
     if (checking) return <div className="auth-page"><p className="muted">Loading...</p></div>;
     return (
       <div className={`shell ${hidden ? 'shell-collapsed' : ''}`}>
@@ -107,12 +103,6 @@ export class AppLayout extends Component {
                   <AppIcon name="logout" /> Log out
                 </button>
               </div>
-            )}
-            {exam && (
-              <>
-                <small>Infosys assessment in</small>
-                <ExamCountdown examDate={exam.examDate} variant="compact" />
-              </>
             )}
           </div>
         </Sidebar>

@@ -149,7 +149,7 @@ export class ProblemDetailPage extends BasePage {
         <div className="pw-left">
           <header className="pw-head">
             <div>
-              <BackButton to={step ? StepLinks.back(step.track) : undefined} />
+              <BackButton to={step ? StepLinks.road(step.track) : undefined} />
               <h1>{problem.title}</h1>
               <span className="chip-row">
                 <Badge tone={Badge.toneForDifficulty(problem.difficulty)}>{problem.difficulty}</Badge>
@@ -159,7 +159,7 @@ export class ProblemDetailPage extends BasePage {
             </div>
             <div className="page-actions">
               {step ? (
-                <Link className="btn btn-small btn-primary" to={StepLinks.back(step.track)}>
+                <Link className="btn btn-small btn-primary" to={StepLinks.road(step.track)}>
                   <AppIcon name="back" /> Road
                 </Link>
               ) : (

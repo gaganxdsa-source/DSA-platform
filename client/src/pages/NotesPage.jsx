@@ -20,7 +20,7 @@ export class NotesPage extends BasePage {
       .filter((group) => group.topics.length);
     return (
       <>
-        <PageHeader title="Revision notes" subtitle="Cheat sheets for every topic. Stars show the exam weight (3 = highest)." />
+        <PageHeader title="Revision notes" subtitle="Cheat sheets for every topic. Stars show how important the topic is (3 = highest)." />
         <SearchBar value={this.state.search} onChange={(search) => this.setState({ search })} placeholder="Search notes by topic" />
         {groups.length === 0 && <p className="muted no-match">No notes match "{this.state.search}".</p>}
         {groups.map((group) => (

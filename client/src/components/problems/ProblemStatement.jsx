@@ -1,7 +1,7 @@
 import { Component } from 'react';
 import { Badge } from '../common/Badge.jsx';
 
-/** Title, statement, examples and constraints. Shared by practice and mock exam. */
+/** Title, statement, examples and constraints. Shared by practice and mock tests. */
 export class ProblemStatement extends Component {
   formatExample(example) {
     const lines = [`Input:  ${example.input}`, `Output: ${example.output}`];

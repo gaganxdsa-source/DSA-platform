@@ -36,7 +36,7 @@ Collections.sort(list);                 // ArrayList ascending
 Arrays.sort(arr, Collections.reverseOrder()); // needs Integer[], not int[]` },
     ],
     mistakes: ['Using counting sort when the range is huge (10^9 boxes is too much memory).', 'Arrays.sort on int[] with a comparator does not compile: use Integer[].'],
-    watch: [['Counting Sort', 'Idea'], ['Counting Sort Code', 'Code'], ['Inbuilt sort', 'Use it in the exam']],
+    watch: [['Counting Sort', 'Idea'], ['Counting Sort Code', 'Code'], ['Inbuilt sort', 'Use it in practice']],
     challenges: ['so-counting-sort'],
   },
   {
@@ -221,7 +221,7 @@ System.out.println(s.area());   // runs Circle's version` },
     goal: 'Use static correctly and apply everything on practice questions.',
     blocks: [
       { type: 'idea', title: 'static = belongs to the class, not to an object', text: `A static field is shared by ALL objects (one copy). A static method can be called without creating an object (like Math.sqrt). A static method cannot use non-static fields directly because it has no object.` },
-      { type: 'recipe', title: 'The 4 pillars (exam favourite)', text: `1. Encapsulation: hide data behind methods.
+      { type: 'recipe', title: 'The 4 pillars (interview favourite)', text: `1. Encapsulation: hide data behind methods.
 2. Inheritance: reuse a parent.
 3. Polymorphism: one name, many behaviours.
 4. Abstraction: show only what is needed.

@@ -1,5 +1,5 @@
 /**
- * Revision cheat sheets. `priority` 3 = highest weight for the Infosys SP/DSE coding test.
+ * Revision cheat sheets. `priority` 3 = most important to know well.
  * Code samples are Java unless `lang` says otherwise.
  */
 export const topics = [
@@ -760,21 +760,21 @@ ORDER BY avg_salary DESC;`,
     pitfalls: ['Confusing the layer of a router (Network) and a switch (Data Link).'],
   },
   {
-    slug: 'exam-strategy',
-    title: 'Exam-day Strategy & IO Templates',
-    group: 'Exam',
+    slug: 'problem-solving-strategy',
+    title: 'Problem-solving Strategy & IO Templates',
+    group: 'Skills',
     order: 22,
     priority: 3,
     estMinutes: 25,
-    summary: 'Three problems in three hours with sectional cut-offs: manage time, secure partial marks, avoid silly mistakes.',
+    summary: 'How to attack a coding problem under a time limit: manage time, secure partial credit, avoid silly mistakes.',
     sections: [
       {
-        title: 'Time plan (3 hours, 3 problems)',
+        title: 'A time plan for timed practice',
         points: [
-          'First 5 minutes: read all three problems, rank them. Solve the easiest first to bank marks.',
-          'Reported weights are roughly 20 / 30 / 50 for easy / medium / hard, with sectional cut-offs. You need a working solution on EVERY problem, not perfection on one.',
-          'Budget: easy 25 min, medium 45 min, hard 80 min, 30 min buffer for testing and edge cases.',
-          'Stuck for 10 minutes? Write the brute force first. A correct O(n^2) passes many test cases and earns partial marks.',
+          'First 5 minutes: read every problem and rank them. Solve the easiest first to build momentum.',
+          'Aim for a working solution on EVERY problem before polishing any one of them.',
+          'A rough budget for three problems in three hours: easy 25 min, medium 45 min, hard 80 min, 30 min buffer for testing and edge cases.',
+          'Stuck for 10 minutes? Write the brute force first. A correct O(n^2) passes many test cases and earns partial credit.',
           'Always run the sample, then three edge cases: empty or size 1, all equal, maximum size.',
           'Check constraints for overflow (use long) and for time (n = 10^5 means no O(n^2)).',
         ],
@@ -814,17 +814,7 @@ def main():
 
 main()`,
       },
-      {
-        title: 'Logistics from your Infosys email',
-        points: [
-          'Reporting time 08:45 AM; the assessment is in person at the venue named in the email.',
-          'Carry a printed admit card and a valid government photo ID. Admit card and credentials arrive in a separate email.',
-          'No phones, calculators or smart watches in the hall. Bring stationery for rough work.',
-          'Read the Assessment Guidelines PDF attached to the email: do not switch screens during the test, login window is 15 minutes.',
-          'Sleep at least 7 hours the night before. Revision on exam morning should be only templates and the checklist.',
-        ],
-      },
     ],
-    pitfalls: ['Spending the whole test on the hardest problem and leaving easy marks unattempted.'],
+    pitfalls: ['Spending the whole session on the hardest problem and leaving the easy ones unattempted.'],
   },
 ];

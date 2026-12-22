@@ -1,0 +1,739 @@
+### bt-traversals
+import java.util.*;
+
+public class Main {
+    static class Node {
+        int v;
+        Node l, r;
+        Node(int v) { this.v = v; }
+    }
+
+    // Level-order list where -1 means "no node here": the next two entries belong to the next waiting node.
+    static Node build(int[] vals) {
+        if (vals.length == 0 || vals[0] == -1) return null;
+        Node root = new Node(vals[0]);
+        Queue<Node> queue = new ArrayDeque<>();
+        queue.add(root);
+        int i = 1;
+        while (!queue.isEmpty() && i < vals.length) {
+            Node node = queue.poll();
+            if (i < vals.length && vals[i] != -1) { node.l = new Node(vals[i]); queue.add(node.l); }
+            i++;
+            if (i < vals.length && vals[i] != -1) { node.r = new Node(vals[i]); queue.add(node.r); }
+            i++;
+        }
+        return root;
+    }
+
+    static void walk(Node node, StringBuilder pre, StringBuilder ino, StringBuilder post) {
+        if (node == null) return;
+        pre.append(node.v).append(' ');                  // node, left, right
+        walk(node.l, pre, ino, post);
+        ino.append(node.v).append(' ');                  // left, node, right
+        walk(node.r, pre, ino, post);
+        post.append(node.v).append(' ');                 // left, right, node
+    }
+
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int m = in.nextInt();
+        int[] vals = new int[m];
+        for (int i = 0; i < m; i++) vals[i] = in.nextInt();
+        Node root = build(vals);
+        StringBuilder pre = new StringBuilder(), ino = new StringBuilder(), post = new StringBuilder();
+        walk(root, pre, ino, post);
+        System.out.println(pre.toString().trim());
+        System.out.println(ino.toString().trim());
+        System.out.println(post.toString().trim());
+    }
+}
+### bt-level-order
+import java.util.*;
+
+public class Main {
+    static class Node {
+        int v;
+        Node l, r;
+        Node(int v) { this.v = v; }
+    }
+
+    // Level-order list where -1 means "no node here": the next two entries belong to the next waiting node.
+    static Node build(int[] vals) {
+        if (vals.length == 0 || vals[0] == -1) return null;
+        Node root = new Node(vals[0]);
+        Queue<Node> queue = new ArrayDeque<>();
+        queue.add(root);
+        int i = 1;
+        while (!queue.isEmpty() && i < vals.length) {
+            Node node = queue.poll();
+            if (i < vals.length && vals[i] != -1) { node.l = new Node(vals[i]); queue.add(node.l); }
+            i++;
+            if (i < vals.length && vals[i] != -1) { node.r = new Node(vals[i]); queue.add(node.r); }
+            i++;
+        }
+        return root;
+    }
+
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int m = in.nextInt();
+        int[] vals = new int[m];
+        for (int i = 0; i < m; i++) vals[i] = in.nextInt();
+        Node root = build(vals);
+        StringBuilder out = new StringBuilder();
+        List<Node> level = new ArrayList<>();
+        if (root != null) level.add(root);
+        while (!level.isEmpty()) {
+            List<Node> next = new ArrayList<>();
+            for (int i = 0; i < level.size(); i++) {
+                Node n = level.get(i);
+                out.append(i > 0 ? " " : "").append(n.v);
+                if (n.l != null) next.add(n.l);
+                if (n.r != null) next.add(n.r);
+            }
+            out.append('\n');
+            level = next;
+        }
+        System.out.print(out);
+    }
+}
+### bt-height-diameter
+import java.util.*;
+
+public class Main {
+    static class Node {
+        int v;
+        Node l, r;
+        Node(int v) { this.v = v; }
+    }
+
+    // Level-order list where -1 means "no node here": the next two entries belong to the next waiting node.
+    static Node build(int[] vals) {
+        if (vals.length == 0 || vals[0] == -1) return null;
+        Node root = new Node(vals[0]);
+        Queue<Node> queue = new ArrayDeque<>();
+        queue.add(root);
+        int i = 1;
+        while (!queue.isEmpty() && i < vals.length) {
+            Node node = queue.poll();
+            if (i < vals.length && vals[i] != -1) { node.l = new Node(vals[i]); queue.add(node.l); }
+            i++;
+            if (i < vals.length && vals[i] != -1) { node.r = new Node(vals[i]); queue.add(node.r); }
+            i++;
+        }
+        return root;
+    }
+
+    static int best = 0;
+
+    static int height(Node node) {
+        if (node == null) return 0;
+        int l = height(node.l), r = height(node.r);
+        best = Math.max(best, l + r + 1);                // the longest path that bends at this node
+        return 1 + Math.max(l, r);
+    }
+
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int m = in.nextInt();
+        int[] vals = new int[m];
+        for (int i = 0; i < m; i++) vals[i] = in.nextInt();
+        Node root = build(vals);
+        System.out.println(height(root));
+        System.out.println(best);
+    }
+}
+### bt-lca
+import java.util.*;
+
+public class Main {
+    static class Node {
+        int v;
+        Node l, r;
+        Node(int v) { this.v = v; }
+    }
+
+    // Level-order list where -1 means "no node here": the next two entries belong to the next waiting node.
+    static Node build(int[] vals) {
+        if (vals.length == 0 || vals[0] == -1) return null;
+        Node root = new Node(vals[0]);
+        Queue<Node> queue = new ArrayDeque<>();
+        queue.add(root);
+        int i = 1;
+        while (!queue.isEmpty() && i < vals.length) {
+            Node node = queue.poll();
+            if (i < vals.length && vals[i] != -1) { node.l = new Node(vals[i]); queue.add(node.l); }
+            i++;
+            if (i < vals.length && vals[i] != -1) { node.r = new Node(vals[i]); queue.add(node.r); }
+            i++;
+        }
+        return root;
+    }
+
+    static int a, b;
+
+    static Node lca(Node node) {
+        if (node == null || node.v == a || node.v == b) return node;
+        Node left = lca(node.l), right = lca(node.r);
+        if (left != null && right != null) return node;  // one target on each side: this is the meeting point
+        return left != null ? left : right;
+    }
+
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int m = in.nextInt();
+        int[] vals = new int[m];
+        for (int i = 0; i < m; i++) vals[i] = in.nextInt();
+        a = in.nextInt();
+        b = in.nextInt();
+        System.out.println(lca(build(vals)).v);
+    }
+}
+### bst-validate
+import java.util.*;
+
+public class Main {
+    static class Node {
+        int v;
+        Node l, r;
+        Node(int v) { this.v = v; }
+    }
+
+    // Level-order list where -1 means "no node here": the next two entries belong to the next waiting node.
+    static Node build(int[] vals) {
+        if (vals.length == 0 || vals[0] == -1) return null;
+        Node root = new Node(vals[0]);
+        Queue<Node> queue = new ArrayDeque<>();
+        queue.add(root);
+        int i = 1;
+        while (!queue.isEmpty() && i < vals.length) {
+            Node node = queue.poll();
+            if (i < vals.length && vals[i] != -1) { node.l = new Node(vals[i]); queue.add(node.l); }
+            i++;
+            if (i < vals.length && vals[i] != -1) { node.r = new Node(vals[i]); queue.add(node.r); }
+            i++;
+        }
+        return root;
+    }
+
+    static boolean ok(Node node, long lo, long hi) {
+        if (node == null) return true;
+        if (node.v <= lo || node.v >= hi) return false;  // must stay strictly between the limits
+        return ok(node.l, lo, node.v) && ok(node.r, node.v, hi);
+    }
+
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int m = in.nextInt();
+        int[] vals = new int[m];
+        for (int i = 0; i < m; i++) vals[i] = in.nextInt();
+        Node root = build(vals);
+        System.out.println(ok(root, Long.MIN_VALUE, Long.MAX_VALUE) ? "YES" : "NO");
+    }
+}
+### bst-build-print
+import java.util.*;
+
+public class Main {
+    static class Node {
+        int v;
+        Node l, r;
+        Node(int v) { this.v = v; }
+    }
+
+    static Node insert(Node root, int v) {
+        if (root == null) return new Node(v);
+        Node cur = root;
+        while (true) {
+            if (v < cur.v) {
+                if (cur.l == null) { cur.l = new Node(v); break; }
+                cur = cur.l;
+            } else {
+                if (cur.r == null) { cur.r = new Node(v); break; }
+                cur = cur.r;
+            }
+        }
+        return root;
+    }
+
+    static StringBuilder out = new StringBuilder();
+
+    static void pre(Node node) {
+        if (node == null) return;
+        out.append(out.length() > 0 ? " " : "").append(node.v);
+        pre(node.l);
+        pre(node.r);
+    }
+
+    static int height(Node node) {
+        return node == null ? 0 : 1 + Math.max(height(node.l), height(node.r));
+    }
+
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int n = in.nextInt();
+        Node root = null;
+        for (int i = 0; i < n; i++) root = insert(root, in.nextInt());
+        pre(root);
+        System.out.println(out);
+        System.out.println(height(root));
+    }
+}
+### bst-range-sum
+import java.util.*;
+
+public class Main {
+    static class Node {
+        int v;
+        Node l, r;
+        Node(int v) { this.v = v; }
+    }
+
+    static Node insert(Node root, int v) {
+        if (root == null) return new Node(v);
+        Node cur = root;
+        while (true) {
+            if (v < cur.v) {
+                if (cur.l == null) { cur.l = new Node(v); break; }
+                cur = cur.l;
+            } else {
+                if (cur.r == null) { cur.r = new Node(v); break; }
+                cur = cur.r;
+            }
+        }
+        return root;
+    }
+
+    static long lo, hi;
+
+    static long total(Node node) {
+        if (node == null) return 0;
+        if (node.v < lo) return total(node.r);           // everything on the left is too small
+        if (node.v > hi) return total(node.l);           // everything on the right is too big
+        return node.v + total(node.l) + total(node.r);
+    }
+
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int n = in.nextInt();
+        lo = in.nextLong();
+        hi = in.nextLong();
+        Node root = null;
+        for (int i = 0; i < n; i++) root = insert(root, in.nextInt());
+        System.out.println(total(root));
+    }
+}
+### h-kth-largest
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int n = in.nextInt(), k = in.nextInt();
+        PriorityQueue<Long> heap = new PriorityQueue<>();       // min-heap that keeps only the K biggest
+        for (int i = 0; i < n; i++) {
+            heap.add(in.nextLong());
+            if (heap.size() > k) heap.poll();                   // drop the smallest
+        }
+        System.out.println(heap.peek());                        // the smallest of the K biggest
+    }
+}
+### h-connect-ropes
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int n = in.nextInt();
+        PriorityQueue<Long> heap = new PriorityQueue<>();
+        for (int i = 0; i < n; i++) heap.add(in.nextLong());
+        long cost = 0;
+        while (heap.size() > 1) {
+            long a = heap.poll(), b = heap.poll();              // always join the two shortest
+            cost += a + b;
+            heap.add(a + b);
+        }
+        System.out.println(cost);
+    }
+}
+### h-sliding-window-max
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int n = in.nextInt(), k = in.nextInt();
+        long[] a = new long[n];
+        for (int i = 0; i < n; i++) a[i] = in.nextLong();
+        Deque<Integer> dq = new ArrayDeque<>();                 // indices, values in falling order
+        StringBuilder out = new StringBuilder();
+        for (int i = 0; i < n; i++) {
+            while (!dq.isEmpty() && a[dq.peekLast()] <= a[i]) dq.pollLast();
+            dq.addLast(i);
+            if (dq.peekFirst() <= i - k) dq.pollFirst();        // left the window
+            if (i >= k - 1) out.append(out.length() > 0 ? " " : "").append(a[dq.peekFirst()]);
+        }
+        System.out.println(out);
+    }
+}
+### gr-components
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int n = in.nextInt(), m = in.nextInt();
+        List<List<Integer>> adj = new ArrayList<>();
+        for (int i = 0; i < n; i++) adj.add(new ArrayList<>());
+        for (int i = 0; i < m; i++) {
+            int u = in.nextInt(), v = in.nextInt();
+            adj.get(u).add(v);
+            adj.get(v).add(u);
+        }
+        boolean[] seen = new boolean[n];
+        int count = 0;
+        for (int s = 0; s < n; s++) {
+            if (seen[s]) continue;
+            count++;                                            // a new, unvisited component
+            seen[s] = true;
+            Deque<Integer> stack = new ArrayDeque<>();
+            stack.push(s);
+            while (!stack.isEmpty()) {
+                int x = stack.pop();
+                for (int y : adj.get(x)) {
+                    if (!seen[y]) {
+                        seen[y] = true;
+                        stack.push(y);
+                    }
+                }
+            }
+        }
+        System.out.println(count);
+    }
+}
+### gr-cycle-undirected
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int n = in.nextInt(), m = in.nextInt();
+        List<List<Integer>> adj = new ArrayList<>();
+        for (int i = 0; i < n; i++) adj.add(new ArrayList<>());
+        for (int i = 0; i < m; i++) {
+            int u = in.nextInt(), v = in.nextInt();
+            adj.get(u).add(v);
+            adj.get(v).add(u);
+        }
+        boolean[] seen = new boolean[n];
+        boolean cycle = false;
+        for (int s = 0; s < n && !cycle; s++) {
+            if (seen[s]) continue;
+            seen[s] = true;
+            Deque<int[]> stack = new ArrayDeque<>();            // {node, the node we came from}
+            stack.push(new int[]{s, -1});
+            while (!stack.isEmpty() && !cycle) {
+                int[] top = stack.pop();
+                int x = top[0], parent = top[1];
+                for (int y : adj.get(x)) {
+                    if (y == parent) continue;                  // the edge we just used
+                    if (seen[y]) { cycle = true; break; }       // reached a visited node another way
+                    seen[y] = true;
+                    stack.push(new int[]{y, x});
+                }
+            }
+        }
+        System.out.println(cycle ? "YES" : "NO");
+    }
+}
+### gr-dijkstra
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int n = in.nextInt(), m = in.nextInt();
+        List<List<long[]>> adj = new ArrayList<>();             // each edge: {to, weight}
+        for (int i = 0; i <= n; i++) adj.add(new ArrayList<>());
+        for (int i = 0; i < m; i++) {
+            int u = in.nextInt(), v = in.nextInt();
+            long w = in.nextLong();
+            adj.get(u).add(new long[]{v, w});
+        }
+        long INF = Long.MAX_VALUE;
+        long[] dist = new long[n + 1];
+        Arrays.fill(dist, INF);
+        dist[1] = 0;
+        PriorityQueue<long[]> heap = new PriorityQueue<>((p, q) -> Long.compare(p[0], q[0]));
+        heap.add(new long[]{0, 1});
+        while (!heap.isEmpty()) {
+            long[] top = heap.poll();
+            long d = top[0];
+            int x = (int) top[1];
+            if (d > dist[x]) continue;                          // an old, worse entry
+            for (long[] e : adj.get(x)) {
+                int y = (int) e[0];
+                if (d + e[1] < dist[y]) {
+                    dist[y] = d + e[1];
+                    heap.add(new long[]{dist[y], y});
+                }
+            }
+        }
+        StringBuilder out = new StringBuilder();
+        for (int i = 1; i <= n; i++) out.append(i > 1 ? " " : "").append(dist[i] == INF ? -1 : dist[i]);
+        System.out.println(out);
+    }
+}
+### gr-topo-sort
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int n = in.nextInt(), m = in.nextInt();
+        List<List<Integer>> adj = new ArrayList<>();
+        for (int i = 0; i <= n; i++) adj.add(new ArrayList<>());
+        int[] indeg = new int[n + 1];
+        for (int i = 0; i < m; i++) {
+            int u = in.nextInt(), v = in.nextInt();
+            adj.get(u).add(v);
+            indeg[v]++;
+        }
+        PriorityQueue<Integer> heap = new PriorityQueue<>();    // smallest ready node first
+        for (int i = 1; i <= n; i++) if (indeg[i] == 0) heap.add(i);
+        List<Integer> order = new ArrayList<>();
+        while (!heap.isEmpty()) {
+            int x = heap.poll();
+            order.add(x);
+            for (int y : adj.get(x)) {
+                if (--indeg[y] == 0) heap.add(y);               // all its prerequisites are done
+            }
+        }
+        if (order.size() != n) {
+            System.out.println(-1);                             // a cycle: no valid order
+        } else {
+            StringBuilder out = new StringBuilder();
+            for (int i = 0; i < n; i++) out.append(i > 0 ? " " : "").append(order.get(i));
+            System.out.println(out);
+        }
+    }
+}
+### gr-mst
+import java.util.*;
+
+public class Main {
+    static int[] parent;
+
+    static int find(int x) {
+        while (parent[x] != x) {
+            parent[x] = parent[parent[x]];                      // path compression
+            x = parent[x];
+        }
+        return x;
+    }
+
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int n = in.nextInt(), m = in.nextInt();
+        long[][] edges = new long[m][3];                        // {weight, u, v}
+        for (int i = 0; i < m; i++) {
+            edges[i][1] = in.nextInt();
+            edges[i][2] = in.nextInt();
+            edges[i][0] = in.nextLong();
+        }
+        Arrays.sort(edges, (x, y) -> Long.compare(x[0], y[0])); // cheapest edges first (Kruskal)
+        parent = new int[n + 1];
+        for (int i = 0; i <= n; i++) parent[i] = i;
+        long total = 0;
+        for (long[] e : edges) {
+            int a = find((int) e[1]), b = find((int) e[2]);
+            if (a != b) {                                       // joins two separate groups: keep it
+                parent[a] = b;
+                total += e[0];
+            }
+        }
+        System.out.println(total);
+    }
+}
+### pdf-rec-all-occurrences
+import java.util.*;
+
+public class Main {
+    static int n, key;
+    static int[] arr;
+    static List<Integer> found = new ArrayList<>();
+
+    static void find(int i) {
+        if (i == n) return;                                     // base case: past the end
+        if (arr[i] == key) found.add(i);
+        find(i + 1);                                            // the rest of the array
+    }
+
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        n = in.nextInt();
+        arr = new int[n];
+        for (int i = 0; i < n; i++) arr[i] = in.nextInt();
+        key = in.nextInt();
+        find(0);
+        if (found.isEmpty()) {
+            System.out.println(-1);
+        } else {
+            StringBuilder out = new StringBuilder();
+            for (int i = 0; i < found.size(); i++) out.append(i > 0 ? " " : "").append(found.get(i));
+            System.out.println(out);
+        }
+    }
+}
+### pdf-rec-number-to-words
+import java.util.*;
+
+public class Main {
+    static String[] words = {"zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"};
+    static List<String> out = new ArrayList<>();
+
+    static void speak(long n) {
+        if (n == 0) return;
+        speak(n / 10);                                          // the leading digits first
+        out.add(words[(int) (n % 10)]);                         // then the last digit
+    }
+
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        speak(in.nextLong());
+        System.out.println(String.join(" ", out));
+    }
+}
+### pdf-rec-string-length
+import java.io.*;
+
+public class Main {
+    static String s;
+
+    static int length(int i) {
+        if (i == s.length()) return 0;                          // base case: no characters left
+        return 1 + length(i + 1);
+    }
+
+    public static void main(String[] args) throws IOException {
+        s = new BufferedReader(new InputStreamReader(System.in)).readLine().trim();
+        System.out.println(length(0));
+    }
+}
+### pdf-rec-same-end-substrings
+import java.io.*;
+
+public class Main {
+    public static void main(String[] args) throws IOException {
+        String s = new BufferedReader(new InputStreamReader(System.in)).readLine().trim();
+        long[] count = new long[26];
+        for (char ch : s.toCharArray()) count[ch - 'a']++;
+        long total = 0;
+        for (long c : count) total += c * (c + 1) / 2;          // c single letters + C(c, 2) longer substrings
+        System.out.println(total);
+    }
+}
+### pdf-bt-rat-maze
+import java.util.*;
+
+public class Main {
+    static int n;
+    static int[][] g;
+    static boolean[][] seen;
+    static List<String> paths = new ArrayList<>();
+    static final char[] LETTER = {'D', 'L', 'R', 'U'};
+    static final int[] DR = {1, 0, 0, -1}, DC = {0, -1, 1, 0};
+
+    static void go(int r, int c, StringBuilder path) {
+        if (r == n - 1 && c == n - 1) {
+            paths.add(path.toString());
+            return;
+        }
+        seen[r][c] = true;                                      // choose
+        for (int d = 0; d < 4; d++) {
+            int nr = r + DR[d], nc = c + DC[d];
+            if (nr >= 0 && nr < n && nc >= 0 && nc < n && g[nr][nc] == 1 && !seen[nr][nc]) {
+                path.append(LETTER[d]);
+                go(nr, nc, path);                               // explore
+                path.deleteCharAt(path.length() - 1);
+            }
+        }
+        seen[r][c] = false;                                     // un-choose
+    }
+
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        n = in.nextInt();
+        g = new int[n][n];
+        seen = new boolean[n][n];
+        for (int i = 0; i < n; i++)
+            for (int j = 0; j < n; j++) g[i][j] = in.nextInt();
+        if (g[0][0] == 1 && g[n - 1][n - 1] == 1) go(0, 0, new StringBuilder());
+        System.out.println(paths.isEmpty() ? "-1" : String.join("\n", paths));
+    }
+}
+### pdf-bt-keypad
+import java.io.*;
+import java.util.*;
+
+public class Main {
+    static String[] keys = {"", "", "abc", "def", "ghi", "jkl", "mno", "pqrs", "tuv", "wxyz"};
+    static String digits;
+    static StringBuilder out = new StringBuilder();
+
+    static void solve(int i, StringBuilder word) {
+        if (i == digits.length()) {
+            out.append(word).append('\n');
+            return;
+        }
+        for (char letter : keys[digits.charAt(i) - '0'].toCharArray()) {
+            word.append(letter);                                // choose a letter for this key
+            solve(i + 1, word);
+            word.deleteCharAt(word.length() - 1);               // un-choose
+        }
+    }
+
+    public static void main(String[] args) throws IOException {
+        digits = new BufferedReader(new InputStreamReader(System.in)).readLine().trim();
+        solve(0, new StringBuilder());
+        System.out.print(out);
+    }
+}
+### pdf-bt-knights-tour
+import java.util.*;
+
+public class Main {
+    static int n;
+    static int[][] board;
+    static final int[] DR = {2, 1, -1, -2, -2, -1, 1, 2};
+    static final int[] DC = {1, 2, 2, 1, -1, -2, -2, -1};
+
+    static boolean tour(int r, int c, int step) {
+        board[r][c] = step;                                     // choose
+        if (step == n * n - 1) return true;                     // every square visited
+        for (int d = 0; d < 8; d++) {
+            int nr = r + DR[d], nc = c + DC[d];
+            if (nr >= 0 && nr < n && nc >= 0 && nc < n && board[nr][nc] == -1 && tour(nr, nc, step + 1))
+                return true;
+        }
+        board[r][c] = -1;                                       // un-choose
+        return false;
+    }
+
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        n = in.nextInt();
+        board = new int[n][n];
+        for (int[] row : board) Arrays.fill(row, -1);
+        if (!tour(0, 0, 0)) {
+            System.out.println("No solution");
+            return;
+        }
+        StringBuilder out = new StringBuilder();
+        for (int[] row : board) {
+            for (int j = 0; j < n; j++) out.append(j > 0 ? " " : "").append(row[j]);
+            out.append('\n');
+        }
+        System.out.print(out);
+    }
+}

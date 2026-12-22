@@ -2,6 +2,7 @@ import { execFile } from 'node:child_process';
 import { existsSync, promises as fs } from 'node:fs';
 import path from 'node:path';
 import { promisify } from 'node:util';
+import { AppError } from '../errors/AppError.js';
 import { NotFoundError } from '../errors/NotFoundError.js';
 
 const run = promisify(execFile);
@@ -68,18 +69,17 @@ export class MediaService {
     const lesson = await this.#lesson(key);
     const found = await this.#find(lesson).catch(() => null);
     if (!found) {
-      throw new NotFoundError(
-        existsSync(this.courseDir)
-          ? 'Course file'
-          : 'The course videos are stored on the owner\'s computer, so they are not available on this server',
-      );
+      if (!existsSync(this.courseDir)) {
+        throw new AppError("The course videos are kept on the owner's computer, so they can't be played on this website.", 404);
+      }
+      throw new NotFoundError('Course file');
     }
     if (found.file) return found.file;
 
     const target = path.join(this.cacheDir, lesson.key, path.basename(found.entry));
     try {
       await fs.access(target);
-      return target;
+      return await this.#ensurePlayable(target);
     } catch {
       // not extracted yet
     }
@@ -91,7 +91,24 @@ export class MediaService {
       this.extracting.set(lesson.key, job);
     }
     await this.extracting.get(lesson.key);
-    return target;
+    return this.#ensurePlayable(target);
+  }
+
+  /** Some zip entries are MPEG-TS data named .mp4, which browsers refuse. Re-wrap them (no re-encoding) as a real MP4. */
+  async #ensurePlayable(file) {
+    if (path.extname(file).toLowerCase() !== '.mp4') return file;
+    const handle = await fs.open(file, 'r');
+    const first = Buffer.alloc(1);
+    try {
+      await handle.read(first, 0, 1, 0);
+    } finally {
+      await handle.close();
+    }
+    if (first[0] !== 0x47) return file;
+    const fixed = `${file}.fixed.mp4`;
+    await run('ffmpeg', ['-y', '-v', 'error', '-i', file, '-c', 'copy', '-movflags', '+faststart', fixed], { maxBuffer: 1_000_000 });
+    await fs.rename(fixed, file);
+    return file;
   }
 
   async describe(key) {

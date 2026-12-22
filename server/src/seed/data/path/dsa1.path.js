@@ -22,7 +22,7 @@ Time complexity does NOT measure seconds. It measures how the number of steps GR
 - O(2^N) exponential: try every subset. Only for tiny N.
 
 Big O keeps only the biggest term and drops constants: 3N^2 + 5N + 20 is just O(N^2).` },
-      { type: 'tip', title: 'Exam rule of thumb', text: `A computer does about 10^8 (100 million) simple steps per second, and a typical limit is 1 to 2 seconds.
+      { type: 'tip', title: 'Rule of thumb', text: `A computer does about 10^8 (100 million) simple steps per second, and a typical limit is 1 to 2 seconds.
 
 Look at the constraint on N:
 - N up to 10^5 -> you need O(N log N) or better.
@@ -83,10 +83,10 @@ while i < n:
 3. Is that under about 10^8 steps? If not, find a faster idea.
 
 Typical speed-ups: use a HashMap to avoid an inner loop, sort first, use two pointers, use binary search, use a formula, or stop at the square root.` },
-      { type: 'tip', title: 'Where the exam punishes you', text: `The exam has hidden tests with the biggest N. A slow but correct solution passes the sample and the small tests, then says Time Limit Exceeded on the big ones. That is how marks are lost.` },
+      { type: 'tip', title: 'Where big inputs punish you', text: `Judges use hidden tests with the biggest N. A slow but correct solution passes the sample and the small tests, then says Time Limit Exceeded on the big ones. That is how marks are lost.` },
     ],
     mistakes: ['Submitting the brute force after it passes the samples without checking N.', 'Using int in Java/C++ when the answer needs 64 bits (long / long long).'],
-    watch: [['How to approach Coding Questions', 'A good exam routine', 'Others'], ['Input - Output', 'Reading input quickly', 'Others']],
+    watch: [['How to approach Coding Questions', 'A good problem-solving routine', 'Others'], ['Input - Output', 'Reading input quickly', 'Others']],
     challenges: ['t-count-divisors', 'two-sum'],
   },
 

@@ -2,21 +2,20 @@ import { topics } from '../seed/data/topics.data.js';
 import { questions } from '../seed/data/questions.data.js';
 import { flashcards } from '../seed/data/flashcards.data.js';
 import { problems } from '../seed/data/problems.data.js';
-import { studyTasks } from '../seed/data/plan.data.js';
 import { lessons } from '../seed/data/lessons.data.js';
 import { challenges, dsaChallenges } from '../seed/data/challenges/index.js';
+import { javaSolutions } from '../seed/data/challenges/java/index.js';
 import { pathSteps, dsaSteps } from '../seed/data/path/index.js';
 import { dsaTracks } from '../seed/data/path/dsa.tracks.js';
 import { simpleExplanations } from '../seed/data/simple.data.js';
 
 /** Loads the built-in study content. Safe to run repeatedly; progress is kept unless told otherwise. */
 export class SeedService {
-  constructor({ topicRepository, questionRepository, flashcardRepository, problemRepository, taskRepository, lessonRepository, progressRepository, stepRepository, challengeBuilder, attemptRepository, mockRepository, logger }) {
+  constructor({ topicRepository, questionRepository, flashcardRepository, problemRepository, lessonRepository, progressRepository, stepRepository, challengeBuilder, attemptRepository, mockRepository, logger }) {
     this.topicRepository = topicRepository;
     this.questionRepository = questionRepository;
     this.flashcardRepository = flashcardRepository;
     this.problemRepository = problemRepository;
-    this.taskRepository = taskRepository;
     this.lessonRepository = lessonRepository;
     this.progressRepository = progressRepository;
     this.stepRepository = stepRepository;
@@ -27,7 +26,12 @@ export class SeedService {
   }
 
   async seedIfEmpty() {
-    if ((await this.topicRepository.count()) > 0) return false;
+    // Start empty, or whenever new coding problems were added to the built-in content (a redeploy): load it again.
+    // Progress is kept, because run() only resets it when asked to.
+    const expected = problems.length + challenges.length + dsaChallenges.length;
+    const expectedJava = problems.filter((problem) => problem.solutions?.java).length + [...challenges, ...dsaChallenges].filter((definition) => javaSolutions[definition.slug]).length;
+    const expectedBlocks = [...pathSteps, ...dsaSteps].reduce((total, step) => total + (step.blocks || []).length, 0);
+    if ((await this.topicRepository.count()) > 0 && (await this.topicRepository.count({ slug: topics[topics.length - 1].slug })) === 1 && (await this.problemRepository.count()) === expected && (await this.stepRepository.countBlocks()) === expectedBlocks && (await this.problemRepository.count({ 'solutions.java': { $exists: true } })) === expectedJava) return false;
     await this.run();
     return true;
   }
@@ -40,7 +44,6 @@ export class SeedService {
       this.topicRepository.deleteAll(),
       this.questionRepository.deleteAll(),
       this.problemRepository.deleteAll(),
-      this.taskRepository.deleteAll(),
       this.lessonRepository.deleteAll(),
     ]);
 
@@ -53,7 +56,6 @@ export class SeedService {
       ...challengeDocuments,
     ];
     await this.problemRepository.insertMany(allProblems.map((problem, index) => ({ ...problem, order: index })));
-    await this.taskRepository.insertMany(studyTasks);
     const lessonDocuments = this.#buildLessons();
     await this.lessonRepository.insertMany(lessonDocuments);
     const stepDocuments = this.#buildSteps(lessonDocuments);
@@ -70,7 +72,7 @@ export class SeedService {
 
     this.logger.info(
       `Seeded ${topics.length} topics, ${questions.length} MCQs, ${flashcards.length} flashcards, ` +
-        `${allProblems.length} coding problems (${challengeDocuments.length} runnable), ${pathSteps.length} master steps, ${dsaSteps.length} topic steps, ${studyTasks.length} plan tasks, ${lessons.length} course items`,
+        `${allProblems.length} coding problems (${challengeDocuments.length} runnable), ${pathSteps.length} master steps, ${dsaSteps.length} topic steps, ${lessons.length} course items`,
     );
   }
 

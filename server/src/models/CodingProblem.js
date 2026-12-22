@@ -16,7 +16,7 @@ const codingProblemSchema = new mongoose.Schema({
   examples: [exampleSchema],
   /** Plain-English retelling of the problem, shown first. */
   simple: String,
-  /** Infosys-style stdin/stdout contract. Present only on runnable problems. */
+  /** stdin/stdout contract. Present only on runnable problems. */
   inputFormat: String,
   outputFormat: String,
   samples: [caseSchema],

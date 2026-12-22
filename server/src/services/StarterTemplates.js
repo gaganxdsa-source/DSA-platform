@@ -1,4 +1,4 @@
-/** Blank programs that already read stdin the way the exam expects. */
+/** Blank programs that already read stdin the way online judges expect. */
 export class StarterTemplates {
   static all() {
     return {

@@ -77,14 +77,6 @@ export class AppConfig {
     return (this.env.CLIENT_ORIGIN || 'http://localhost:5173').split(',').map((origin) => origin.trim()).filter(Boolean);
   }
 
-  get examDate() {
-    return this.env.EXAM_DATE || '2026-12-20T08:45:00+05:30';
-  }
-
-  get timezone() {
-    return this.env.APP_TIMEZONE || 'Asia/Kolkata';
-  }
-
   get clientDistPath() {
     return path.resolve(currentDir, '../../../client/dist');
   }

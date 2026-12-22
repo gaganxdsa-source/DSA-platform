@@ -5,10 +5,11 @@ import { ProblemApi } from './ProblemApi.js';
 import { QuizApi } from './QuizApi.js';
 import { FlashcardApi } from './FlashcardApi.js';
 import { MockApi } from './MockApi.js';
-import { PlanApi } from './PlanApi.js';
 import { LessonApi } from './LessonApi.js';
 import { PathApi } from './PathApi.js';
 import { CodeApi } from './CodeApi.js';
+import { BookmarkApi } from './BookmarkApi.js';
+import { ScreenshotApi } from './ScreenshotApi.js';
 import { AuthApi } from './AuthApi.js';
 import { MediaApi } from './MediaApi.js';
 
@@ -21,12 +22,13 @@ class ApiGateway {
     this.quizzes = new QuizApi(http);
     this.flashcards = new FlashcardApi(http);
     this.mocks = new MockApi(http);
-    this.plan = new PlanApi(http);
     this.lessons = new LessonApi(http);
     this.path = new PathApi(http);
     this.code = new CodeApi(http);
     this.media = new MediaApi(http);
     this.auth = new AuthApi(http);
+    this.screenshots = new ScreenshotApi(http);
+    this.bookmarks = new BookmarkApi(http);
   }
 }
 

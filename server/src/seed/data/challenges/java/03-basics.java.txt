@@ -1,0 +1,957 @@
+### t-sum-n
+import java.math.BigInteger;
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        BigInteger n = new BigInteger(in.next());              // N can be 10^18, so N*(N+1) does not fit in a long
+        System.out.println(n.multiply(n.add(BigInteger.ONE)).divide(BigInteger.TWO));
+    }
+}
+### t-count-divisors
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        long n = in.nextLong();
+        int count = 0;
+        for (long i = 1; i * i <= n; i++) {              // divisors come in pairs (i, n / i)
+            if (n % i == 0) count += (i * i == n) ? 1 : 2;
+        }
+        System.out.println(count);
+    }
+}
+### t-pair-count
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int n = in.nextInt();
+        long k = in.nextLong();
+        Map<Long, Long> seen = new HashMap<>();
+        long total = 0;
+        for (int i = 0; i < n; i++) {
+            long x = in.nextLong();
+            total += seen.getOrDefault(k - x, 0L);       // pairs with an earlier number
+            seen.merge(x, 1L, Long::sum);
+        }
+        System.out.println(total);
+    }
+}
+### b-binary
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        System.out.println(Long.toBinaryString(in.nextLong()));
+    }
+}
+### b-ith-bit-ops
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        long n = in.nextLong();
+        int i = in.nextInt();
+        long mask = 1L << i;
+        System.out.println((n & mask) != 0 ? 1 : 0);   // get
+        System.out.println(n | mask);                   // set
+        System.out.println(n & ~mask);                  // clear
+        System.out.println(n ^ mask);                   // toggle
+    }
+}
+### b-power-of-two
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        long n = in.nextLong();
+        System.out.println(n > 0 && (n & (n - 1)) == 0 ? "YES" : "NO");   // a power of two has exactly one 1-bit
+    }
+}
+### b-count-set-bits
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        long n = in.nextLong();
+        int count = 0;
+        while (n != 0) {
+            n &= n - 1;                                  // drop the lowest 1-bit
+            count++;
+        }
+        System.out.println(count);
+    }
+}
+### b-missing-number
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int n = in.nextInt();
+        int x = 0;
+        for (int i = 0; i <= n; i++) x ^= i;             // XOR of 0..N
+        for (int i = 0; i < n; i++) x ^= in.nextInt();   // XOR with every given number: pairs cancel
+        System.out.println(x);
+    }
+}
+### b-fast-power
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        long a = in.nextLong(), b = in.nextLong(), m = in.nextLong();
+        long result = 1 % m;
+        a %= m;
+        while (b > 0) {
+            if ((b & 1) == 1) result = result * a % m;   // this bit of B is set
+            a = a * a % m;                               // square for the next bit
+            b >>= 1;
+        }
+        System.out.println(result);
+    }
+}
+### a2-row-col-sums
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int r = in.nextInt(), c = in.nextInt();
+        long[] rowSum = new long[r], colSum = new long[c];
+        for (int i = 0; i < r; i++) {
+            for (int j = 0; j < c; j++) {
+                long x = in.nextLong();
+                rowSum[i] += x;
+                colSum[j] += x;
+            }
+        }
+        StringBuilder out = new StringBuilder();
+        for (int i = 0; i < r; i++) out.append(i > 0 ? " " : "").append(rowSum[i]);
+        out.append('\n');
+        for (int j = 0; j < c; j++) out.append(j > 0 ? " " : "").append(colSum[j]);
+        System.out.println(out);
+    }
+}
+### a2-transpose
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int r = in.nextInt(), c = in.nextInt();
+        String[][] a = new String[r][c];
+        for (int i = 0; i < r; i++)
+            for (int j = 0; j < c; j++) a[i][j] = in.next();
+        StringBuilder out = new StringBuilder();
+        for (int j = 0; j < c; j++) {                    // row j of the answer is column j of the input
+            for (int i = 0; i < r; i++) out.append(i > 0 ? " " : "").append(a[i][j]);
+            out.append('\n');
+        }
+        System.out.print(out);
+    }
+}
+### a2-spiral
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int r = in.nextInt(), c = in.nextInt();
+        String[][] a = new String[r][c];
+        for (int i = 0; i < r; i++)
+            for (int j = 0; j < c; j++) a[i][j] = in.next();
+        List<String> out = new ArrayList<>();
+        int top = 0, bottom = r - 1, left = 0, right = c - 1;
+        while (top <= bottom && left <= right) {
+            for (int j = left; j <= right; j++) out.add(a[top][j]);          // top row, left to right
+            top++;
+            for (int i = top; i <= bottom; i++) out.add(a[i][right]);        // right column, downwards
+            right--;
+            if (top <= bottom) {
+                for (int j = right; j >= left; j--) out.add(a[bottom][j]);   // bottom row, right to left
+                bottom--;
+            }
+            if (left <= right) {
+                for (int i = bottom; i >= top; i--) out.add(a[i][left]);     // left column, upwards
+                left++;
+            }
+        }
+        System.out.println(String.join(" ", out));
+    }
+}
+### a2-diagonal-sum
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int n = in.nextInt();
+        long[][] a = new long[n][n];
+        for (int i = 0; i < n; i++)
+            for (int j = 0; j < n; j++) a[i][j] = in.nextLong();
+        long total = 0;
+        for (int i = 0; i < n; i++) total += a[i][i] + a[i][n - 1 - i];
+        if (n % 2 == 1) total -= a[n / 2][n / 2];        // the centre was counted twice
+        System.out.println(total);
+    }
+}
+### a2-search-matrix
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int r = in.nextInt(), c = in.nextInt();
+        long x = in.nextLong();
+        long[][] a = new long[r][c];
+        for (int i = 0; i < r; i++)
+            for (int j = 0; j < c; j++) a[i][j] = in.nextLong();
+        int i = 0, j = c - 1;                            // start at the top-right corner
+        while (i < r && j >= 0) {
+            if (a[i][j] == x) {
+                System.out.println(i + " " + j);
+                return;
+            }
+            if (x < a[i][j]) j--;                        // too big: the whole column is too big
+            else i++;                                    // too small: the whole row is too small
+        }
+        System.out.println("-1 -1");
+    }
+}
+### al-reverse
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int n = in.nextInt();
+        String[] a = new String[n];
+        for (int i = 0; i < n; i++) a[i] = in.next();
+        StringBuilder out = new StringBuilder();
+        for (int i = n - 1; i >= 0; i--) out.append(a[i]).append(i > 0 ? " " : "");
+        System.out.println(out);
+    }
+}
+### al-second-largest
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int n = in.nextInt();
+        TreeSet<Long> values = new TreeSet<>();          // sorted and without duplicates
+        for (int i = 0; i < n; i++) values.add(in.nextLong());
+        if (values.size() < 2) {
+            System.out.println(-1);
+        } else {
+            values.pollLast();                           // remove the largest
+            System.out.println(values.last());           // now the largest is the second largest
+        }
+    }
+}
+### al-pair-sum
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int n = in.nextInt();
+        long k = in.nextLong();
+        long[] a = new long[n];
+        for (int i = 0; i < n; i++) a[i] = in.nextLong();
+        int i = 0, j = n - 1;
+        boolean found = false;
+        while (i < j) {
+            long s = a[i] + a[j];
+            if (s == k) { found = true; break; }
+            if (s < k) i++;                              // need a bigger sum
+            else j--;                                    // need a smaller sum
+        }
+        System.out.println(found ? "YES" : "NO");
+    }
+}
+### al-pair-sum-rotated
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int n = in.nextInt();
+        long k = in.nextLong();
+        long[] a = new long[n];
+        for (int i = 0; i < n; i++) a[i] = in.nextLong();
+        int pivot = 0;
+        for (int i = 1; i < n; i++) if (a[i] > a[pivot]) pivot = i;   // the largest is the end of the sorted run
+        int left = (pivot + 1) % n, right = pivot;       // smallest and largest
+        boolean found = false;
+        while (left != right) {
+            long s = a[left] + a[right];
+            if (s == k) { found = true; break; }
+            if (s < k) left = (left + 1) % n;
+            else right = (right - 1 + n) % n;
+        }
+        System.out.println(found ? "YES" : "NO");
+    }
+}
+### ll-middle
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int n = in.nextInt();
+        String[] a = new String[n];
+        for (int i = 0; i < n; i++) a[i] = in.next();
+        System.out.println(a[n / 2]);                    // for an even length this is the second middle
+    }
+}
+### ll-reverse
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int n = in.nextInt();
+        Deque<String> list = new ArrayDeque<>();
+        for (int i = 0; i < n; i++) list.addFirst(in.next());   // adding to the front reverses the order
+        System.out.println(String.join(" ", list));
+    }
+}
+### ll-insert
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int n = in.nextInt();
+        List<String> a = new LinkedList<>();
+        for (int i = 0; i < n; i++) a.add(in.next());
+        int p = in.nextInt();
+        String v = in.next();
+        a.add(Math.min(p, a.size()), v);                 // insert so that v ends up at position p
+        System.out.println(String.join(" ", a));
+    }
+}
+### ll-remove-nth-end
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int n = in.nextInt();
+        List<String> a = new ArrayList<>();
+        for (int i = 0; i < n; i++) a.add(in.next());
+        int k = in.nextInt();
+        a.remove(n - k);                                 // the K-th from the end is at index N - K
+        System.out.println(a.isEmpty() ? "EMPTY" : String.join(" ", a));
+    }
+}
+### ll-detect-cycle
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int n = in.nextInt();
+        int p = in.nextInt();                            // the tail points back to node p, or -1 for no cycle
+        System.out.println(p != -1 ? "YES" : "NO");
+    }
+}
+### ll-palindrome
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int n = in.nextInt();
+        String[] a = new String[n];
+        for (int i = 0; i < n; i++) a[i] = in.next();
+        boolean ok = true;
+        for (int i = 0, j = n - 1; i < j; i++, j--)
+            if (!a[i].equals(a[j])) { ok = false; break; }
+        System.out.println(ok ? "YES" : "NO");
+    }
+}
+### ll-merge-sorted
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int n = in.nextInt(), m = in.nextInt();
+        long[] a = new long[n], b = new long[m];
+        for (int i = 0; i < n; i++) a[i] = in.nextLong();
+        for (int i = 0; i < m; i++) b[i] = in.nextLong();
+        StringBuilder out = new StringBuilder();
+        int i = 0, j = 0;
+        while (i < n || j < m) {                         // always take the smaller front value
+            long x = (j >= m || (i < n && a[i] <= b[j])) ? a[i++] : b[j++];
+            out.append(out.length() > 0 ? " " : "").append(x);
+        }
+        System.out.println(out);
+    }
+}
+### ll-zigzag
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int n = in.nextInt();
+        String[] a = new String[n];
+        for (int i = 0; i < n; i++) a[i] = in.next();
+        List<String> out = new ArrayList<>();
+        int i = 0, j = n - 1;
+        while (i <= j) {
+            out.add(a[i]);                               // first, last, second, second last, ...
+            if (i != j) out.add(a[j]);
+            i++;
+            j--;
+        }
+        System.out.println(String.join(" ", out));
+    }
+}
+### s-palindrome
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        String s = in.next();
+        boolean ok = true;
+        for (int i = 0, j = s.length() - 1; i < j; i++, j--)
+            if (s.charAt(i) != s.charAt(j)) { ok = false; break; }
+        System.out.println(ok ? "YES" : "NO");
+    }
+}
+### s-largest-string
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int n = in.nextInt();
+        String best = in.next();
+        for (int i = 1; i < n; i++) {
+            String w = in.next();
+            if (w.compareTo(best) > 0) best = w;         // dictionary order
+        }
+        System.out.println(best);
+    }
+}
+### s-compress
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        String s = in.next();
+        StringBuilder out = new StringBuilder();
+        int i = 0;
+        while (i < s.length()) {
+            int j = i;
+            while (j < s.length() && s.charAt(j) == s.charAt(i)) j++;   // the run of equal letters
+            out.append(s.charAt(i));
+            if (j - i > 1) out.append(j - i);
+            i = j;
+        }
+        System.out.println(out);
+    }
+}
+### s-remove-duplicates
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        String s = in.next();
+        boolean[] seen = new boolean[26];
+        StringBuilder out = new StringBuilder();
+        for (char ch : s.toCharArray()) {
+            if (!seen[ch - 'a']) {
+                seen[ch - 'a'] = true;                   // keep only the first time we see a letter
+                out.append(ch);
+            }
+        }
+        System.out.println(out);
+    }
+}
+### s-reverse-words
+import java.io.*;
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) throws IOException {
+        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
+        String[] words = br.readLine().trim().split("\\s+");
+        StringBuilder out = new StringBuilder();
+        for (int i = words.length - 1; i >= 0; i--) out.append(words[i]).append(i > 0 ? " " : "");
+        System.out.println(out);
+    }
+}
+### s-anagram
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        char[] a = in.next().toCharArray();
+        char[] b = in.next().toCharArray();
+        Arrays.sort(a);                                  // anagrams look the same once sorted
+        Arrays.sort(b);
+        System.out.println(Arrays.equals(a, b) ? "YES" : "NO");
+    }
+}
+### so-bubble-swaps
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int n = in.nextInt();
+        long[] a = new long[n];
+        for (int i = 0; i < n; i++) a[i] = in.nextLong();
+        long swaps = 0;
+        for (int i = 0; i < n - 1; i++) {
+            for (int j = 0; j < n - 1 - i; j++) {
+                if (a[j] > a[j + 1]) {
+                    long t = a[j]; a[j] = a[j + 1]; a[j + 1] = t;
+                    swaps++;
+                }
+            }
+        }
+        System.out.println(swaps);
+    }
+}
+### so-counting-sort
+import java.io.*;
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) throws IOException {
+        StreamTokenizer in = new StreamTokenizer(new BufferedInputStream(System.in));
+        in.nextToken();
+        int n = (int) in.nval;
+        int[] count = new int[1001];                     // values are between 0 and 1000
+        for (int i = 0; i < n; i++) {
+            in.nextToken();
+            count[(int) in.nval]++;
+        }
+        StringBuilder out = new StringBuilder();
+        for (int v = 0; v <= 1000; v++)
+            for (int c = 0; c < count[v]; c++) out.append(out.length() > 0 ? " " : "").append(v);
+        System.out.println(out);
+    }
+}
+### so-inversions
+import java.util.*;
+
+public class Main {
+    static long merge(long[] a, long[] tmp, int lo, int hi) {
+        if (hi - lo <= 1) return 0;
+        int mid = (lo + hi) / 2;
+        long count = merge(a, tmp, lo, mid) + merge(a, tmp, mid, hi);
+        int i = lo, j = mid, k = lo;
+        while (i < mid && j < hi) {
+            if (a[i] <= a[j]) tmp[k++] = a[i++];
+            else {
+                tmp[k++] = a[j++];
+                count += mid - i;                        // a[j] is smaller than all the rest of the left half
+            }
+        }
+        while (i < mid) tmp[k++] = a[i++];
+        while (j < hi) tmp[k++] = a[j++];
+        System.arraycopy(tmp, lo, a, lo, hi - lo);
+        return count;
+    }
+
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int n = in.nextInt();
+        long[] a = new long[n];
+        for (int i = 0; i < n; i++) a[i] = in.nextLong();
+        System.out.println(merge(a, new long[n], 0, n));
+    }
+}
+### so-first-occurrence
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int n = in.nextInt();
+        long x = in.nextLong();
+        long[] a = new long[n];
+        for (int i = 0; i < n; i++) a[i] = in.nextLong();
+        int lo = 0, hi = n - 1, ans = -1;
+        while (lo <= hi) {
+            int mid = lo + (hi - lo) / 2;
+            if (a[mid] == x) {
+                ans = mid;                               // remember it, but keep looking further left
+                hi = mid - 1;
+            } else if (a[mid] < x) {
+                lo = mid + 1;
+            } else {
+                hi = mid - 1;
+            }
+        }
+        System.out.println(ans);
+    }
+}
+### so-rotated-search
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int n = in.nextInt();
+        long x = in.nextLong();
+        long[] a = new long[n];
+        for (int i = 0; i < n; i++) a[i] = in.nextLong();
+        int ans = -1;
+        for (int i = 0; i < n; i++) {
+            if (a[i] == x) { ans = i; break; }
+        }
+        System.out.println(ans);
+    }
+}
+### o-bank-account
+import java.io.*;
+import java.util.*;
+
+public class Main {
+    static class Account {
+        private long balance = 0;                        // private: only the methods can change it
+
+        void deposit(long x) { balance += x; }
+
+        boolean withdraw(long x) {
+            if (x > balance) return false;
+            balance -= x;
+            return true;
+        }
+
+        long getBalance() { return balance; }
+    }
+
+    public static void main(String[] args) throws IOException {
+        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
+        int q = Integer.parseInt(br.readLine().trim());
+        Account acc = new Account();
+        StringBuilder out = new StringBuilder();
+        for (int i = 0; i < q; i++) {
+            String[] p = br.readLine().trim().split("\\s+");
+            if (p[0].equals("DEPOSIT")) {
+                acc.deposit(Long.parseLong(p[1]));
+            } else if (p[0].equals("WITHDRAW")) {
+                if (!acc.withdraw(Long.parseLong(p[1]))) out.append("Insufficient funds\n");
+            } else {
+                out.append(acc.getBalance()).append('\n');
+            }
+        }
+        System.out.print(out);
+    }
+}
+### o-shapes-area
+import java.io.*;
+import java.util.*;
+
+public class Main {
+    static abstract class Shape {
+        abstract double area();
+    }
+
+    static class Circle extends Shape {
+        int r;
+        Circle(int r) { this.r = r; }
+        double area() { return 3.14159 * r * r; }
+    }
+
+    static class Rectangle extends Shape {
+        int w, h;
+        Rectangle(int w, int h) { this.w = w; this.h = h; }
+        double area() { return (double) w * h; }
+    }
+
+    static class Square extends Rectangle {
+        Square(int s) { super(s, s); }                   // a square is a rectangle with equal sides
+    }
+
+    public static void main(String[] args) throws IOException {
+        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
+        int q = Integer.parseInt(br.readLine().trim());
+        StringBuilder out = new StringBuilder();
+        for (int i = 0; i < q; i++) {
+            String[] p = br.readLine().trim().split("\\s+");
+            Shape shape;
+            if (p[0].equals("CIRCLE")) shape = new Circle(Integer.parseInt(p[1]));
+            else if (p[0].equals("RECT")) shape = new Rectangle(Integer.parseInt(p[1]), Integer.parseInt(p[2]));
+            else shape = new Square(Integer.parseInt(p[1]));
+            out.append(String.format(Locale.US, "%.2f", shape.area())).append('\n');   // same call, different area()
+        }
+        System.out.print(out);
+    }
+}
+### o-stack-class
+import java.io.*;
+import java.util.*;
+
+public class Main {
+    static class Stack {
+        private final ArrayList<String> items = new ArrayList<>();
+
+        void push(String x) { items.add(x); }
+
+        String pop() { return items.isEmpty() ? null : items.remove(items.size() - 1); }
+
+        String peek() { return items.isEmpty() ? null : items.get(items.size() - 1); }
+
+        int size() { return items.size(); }
+    }
+
+    public static void main(String[] args) throws IOException {
+        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
+        int q = Integer.parseInt(br.readLine().trim());
+        Stack s = new Stack();
+        StringBuilder out = new StringBuilder();
+        for (int i = 0; i < q; i++) {
+            String[] p = br.readLine().trim().split("\\s+");
+            if (p[0].equals("PUSH")) {
+                s.push(p[1]);
+            } else if (p[0].equals("POP")) {
+                String v = s.pop();
+                out.append(v == null ? "EMPTY" : v).append('\n');
+            } else if (p[0].equals("PEEK")) {
+                String v = s.peek();
+                out.append(v == null ? "EMPTY" : v).append('\n');
+            } else {
+                out.append(s.size()).append('\n');
+            }
+        }
+        System.out.print(out);
+    }
+}
+### g-activity-selection
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int n = in.nextInt();
+        long[][] acts = new long[n][2];                  // {end, start}
+        for (int i = 0; i < n; i++) {
+            acts[i][1] = in.nextLong();
+            acts[i][0] = in.nextLong();
+        }
+        Arrays.sort(acts, (x, y) -> x[0] != y[0] ? Long.compare(x[0], y[0]) : Long.compare(x[1], y[1]));
+        long last = -1;
+        int count = 0;
+        for (long[] a : acts) {                          // greedy: always take the one that ends first
+            if (a[1] >= last) {
+                count++;
+                last = a[0];
+            }
+        }
+        System.out.println(count);
+    }
+}
+### g-min-coins
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        long v = in.nextLong();
+        int[] denominations = {2000, 500, 200, 100, 50, 20, 10, 5, 2, 1};
+        long count = 0;
+        for (int d : denominations) {                    // greedy: biggest coin first
+            count += v / d;
+            v %= d;
+        }
+        System.out.println(count);
+    }
+}
+### st-next-greater
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int n = in.nextInt();
+        long[] a = new long[n];
+        for (int i = 0; i < n; i++) a[i] = in.nextLong();
+        long[] res = new long[n];
+        Deque<Long> stack = new ArrayDeque<>();
+        for (int i = n - 1; i >= 0; i--) {
+            while (!stack.isEmpty() && stack.peek() <= a[i]) stack.pop();   // useless for everyone on the left
+            res[i] = stack.isEmpty() ? -1 : stack.peek();
+            stack.push(a[i]);
+        }
+        StringBuilder out = new StringBuilder();
+        for (int i = 0; i < n; i++) out.append(i > 0 ? " " : "").append(res[i]);
+        System.out.println(out);
+    }
+}
+### st-stock-span
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int n = in.nextInt();
+        long[] p = new long[n];
+        for (int i = 0; i < n; i++) p[i] = in.nextLong();
+        Deque<Integer> stack = new ArrayDeque<>();       // indices of days with falling prices
+        StringBuilder out = new StringBuilder();
+        for (int i = 0; i < n; i++) {
+            while (!stack.isEmpty() && p[stack.peek()] <= p[i]) stack.pop();
+            int span = stack.isEmpty() ? i + 1 : i - stack.peek();
+            out.append(i > 0 ? " " : "").append(span);
+            stack.push(i);
+        }
+        System.out.println(out);
+    }
+}
+### st-duplicate-parens
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        String s = in.next();
+        Deque<Character> stack = new ArrayDeque<>();
+        boolean dup = false;
+        for (char ch : s.toCharArray()) {
+            if (ch != ')') {
+                stack.push(ch);
+            } else {
+                if (stack.peek() == '(') { dup = true; break; }   // "()" with nothing inside: redundant
+                while (stack.peek() != '(') stack.pop();
+                stack.pop();                                      // remove the '('
+            }
+        }
+        System.out.println(dup ? "YES" : "NO");
+    }
+}
+### st-histogram
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int n = in.nextInt();
+        long[] h = new long[n + 1];                      // the extra 0 at the end empties the stack
+        for (int i = 0; i < n; i++) h[i] = in.nextLong();
+        Deque<Integer> stack = new ArrayDeque<>();
+        long best = 0;
+        for (int i = 0; i <= n; i++) {
+            while (!stack.isEmpty() && h[stack.peek()] >= h[i]) {
+                long height = h[stack.pop()];
+                long width = stack.isEmpty() ? i : i - stack.peek() - 1;
+                best = Math.max(best, height * width);
+            }
+            stack.push(i);
+        }
+        System.out.println(best);
+    }
+}
+### q-first-non-repeating
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        String s = in.next();
+        int[] count = new int[26];
+        Queue<Character> q = new ArrayDeque<>();
+        StringBuilder out = new StringBuilder();
+        for (char ch : s.toCharArray()) {
+            count[ch - 'a']++;
+            q.add(ch);
+            while (!q.isEmpty() && count[q.peek() - 'a'] > 1) q.poll();   // front must be non-repeating
+            out.append(q.isEmpty() ? '#' : q.peek());
+        }
+        System.out.println(out);
+    }
+}
+### q-interleave
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int n = in.nextInt();
+        String[] a = new String[n];
+        for (int i = 0; i < n; i++) a[i] = in.next();
+        int h = n / 2;
+        StringBuilder out = new StringBuilder();
+        for (int i = 0; i < h; i++) {                    // first half, second half, first half, ...
+            out.append(i > 0 ? " " : "").append(a[i]).append(' ').append(a[h + i]);
+        }
+        System.out.println(out);
+    }
+}
+### q-circular-queue
+import java.io.*;
+import java.util.*;
+
+public class Main {
+    static class CircularQueue {
+        private final String[] items;
+        private int front = 0, size = 0;
+
+        CircularQueue(int cap) { items = new String[cap]; }
+
+        boolean enqueue(String x) {
+            if (size == items.length) return false;
+            items[(front + size) % items.length] = x;    // wrap around the end of the array
+            size++;
+            return true;
+        }
+
+        String dequeue() {
+            if (size == 0) return null;
+            String x = items[front];
+            front = (front + 1) % items.length;
+            size--;
+            return x;
+        }
+
+        String peek() { return size == 0 ? null : items[front]; }
+
+        int size() { return size; }
+    }
+
+    public static void main(String[] args) throws IOException {
+        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
+        StringTokenizer first = new StringTokenizer(br.readLine());
+        int c = Integer.parseInt(first.nextToken()), q = Integer.parseInt(first.nextToken());
+        CircularQueue cq = new CircularQueue(c);
+        StringBuilder out = new StringBuilder();
+        for (int i = 0; i < q; i++) {
+            String[] p = br.readLine().trim().split("\\s+");
+            if (p[0].equals("ENQUEUE")) {
+                if (!cq.enqueue(p[1])) out.append("FULL\n");
+            } else if (p[0].equals("DEQUEUE")) {
+                String v = cq.dequeue();
+                out.append(v == null ? "EMPTY" : v).append('\n');
+            } else if (p[0].equals("FRONT")) {
+                String v = cq.peek();
+                out.append(v == null ? "EMPTY" : v).append('\n');
+            } else {
+                out.append(cq.size()).append('\n');
+            }
+        }
+        System.out.print(out);
+    }
+}

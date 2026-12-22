@@ -7,7 +7,8 @@ import { CodingProblemRoute } from './CodingProblemRoute.js';
 import { QuizRoute } from './QuizRoute.js';
 import { FlashcardRoute } from './FlashcardRoute.js';
 import { MockExamRoute } from './MockExamRoute.js';
-import { StudyPlanRoute } from './StudyPlanRoute.js';
+import { BookmarkRoute } from './BookmarkRoute.js';
+import { ScreenshotRoute } from './ScreenshotRoute.js';
 import { LessonRoute } from './LessonRoute.js';
 import { CodeRoute } from './CodeRoute.js';
 import { MediaRoute } from './MediaRoute.js';
@@ -41,7 +42,8 @@ export class ApiRouter {
     router.use('/quizzes', new QuizRoute(container.quizController).router);
     router.use('/flashcards', new FlashcardRoute(container.flashcardController).router);
     router.use('/mocks', new MockExamRoute(container.mockController).router);
-    router.use('/plan', new StudyPlanRoute(container.planController).router);
+    router.use('/bookmarks', new BookmarkRoute(container.bookmarkController).router);
+    router.use('/screenshots', new ScreenshotRoute(container.screenshotController).router);
     router.use('/lessons', new LessonRoute(container.lessonController).router);
     if (container.config.codeRunnerEnabled) {
       router.use('/code', codeLimiter, new CodeRoute(container.codeController).router);

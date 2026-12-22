@@ -7,4 +7,9 @@ export class StepLinks {
   static back(track) {
     return track.group === 'topics' ? `/topics/${track.id}` : '/path';
   }
+
+  /** The course road of a track (Recursion, Backtracking and DP have one too, even though their steps sit under /path). */
+  static road(track) {
+    return `/topics/${track.id}`;
+  }
 }

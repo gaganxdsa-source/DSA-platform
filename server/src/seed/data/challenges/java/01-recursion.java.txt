@@ -1,0 +1,475 @@
+### r-countdown
+import java.util.*;
+
+public class Main {
+    static void countdown(int n) {
+        if (n == 0) return;                  // base case
+        System.out.println(n);
+        countdown(n - 1);                    // smaller problem
+    }
+
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        countdown(in.nextInt());
+    }
+}
+### r-count-up
+import java.util.*;
+
+public class Main {
+    static void countUp(int n) {
+        if (n == 0) return;
+        countUp(n - 1);                      // first the smaller numbers
+        System.out.println(n);               // then this one
+    }
+
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        countUp(in.nextInt());
+    }
+}
+### r-factorial
+import java.util.*;
+
+public class Main {
+    static long fact(int n) {
+        if (n <= 1) return 1;                // base case
+        return n * fact(n - 1);
+    }
+
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        System.out.println(fact(in.nextInt()));
+    }
+}
+### r-sum-n
+import java.util.*;
+
+public class Main {
+    static long total(int n) {
+        if (n == 0) return 0;
+        return n + total(n - 1);
+    }
+
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        System.out.println(total(in.nextInt()));
+    }
+}
+### r-digit-sum
+import java.util.*;
+
+public class Main {
+    static long digitSum(long n) {
+        if (n == 0) return 0;
+        return n % 10 + digitSum(n / 10);    // last digit + the rest
+    }
+
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        System.out.println(digitSum(in.nextLong()));
+    }
+}
+### r-fibonacci
+import java.util.*;
+
+public class Main {
+    static int fib(int n) {
+        if (n < 2) return n;                 // fib(0) = 0, fib(1) = 1
+        return fib(n - 1) + fib(n - 2);
+    }
+
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        System.out.println(fib(in.nextInt()));
+    }
+}
+### r-power
+import java.util.*;
+
+public class Main {
+    static final long M = 1_000_000_007L;
+
+    static long power(long x, long n) {
+        if (n == 0) return 1;
+        long half = power(x, n / 2);         // solve half the problem once
+        long result = half * half % M;
+        return n % 2 == 1 ? result * x % M : result;
+    }
+
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        long x = in.nextLong(), n = in.nextLong();
+        System.out.println(power(x % M, n));
+    }
+}
+### r-gcd
+import java.util.*;
+
+public class Main {
+    static long gcd(long a, long b) {
+        if (b == 0) return a;
+        return gcd(b, a % b);
+    }
+
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        long a = in.nextLong(), b = in.nextLong();
+        System.out.println(gcd(a, b));
+    }
+}
+### r-palindrome
+import java.util.*;
+
+public class Main {
+    static boolean check(String s, int i, int j) {
+        if (i >= j) return true;             // nothing left to compare
+        if (s.charAt(i) != s.charAt(j)) return false;
+        return check(s, i + 1, j - 1);
+    }
+
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        String s = in.next();
+        System.out.println(check(s, 0, s.length() - 1) ? "YES" : "NO");
+    }
+}
+### r-array-max
+import java.util.*;
+
+public class Main {
+    static int best(int[] a, int i) {
+        if (i == a.length - 1) return a[i];  // one element left
+        return Math.max(a[i], best(a, i + 1));
+    }
+
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int n = in.nextInt();
+        int[] a = new int[n];
+        for (int i = 0; i < n; i++) a[i] = in.nextInt();
+        System.out.println(best(a, 0));
+    }
+}
+### r-hanoi
+import java.util.*;
+
+public class Main {
+    static StringBuilder moves = new StringBuilder();
+    static int count = 0;
+
+    static void hanoi(int n, char from, char spare, char to) {
+        if (n == 0) return;
+        hanoi(n - 1, from, to, spare);       // move the smaller tower out of the way
+        moves.append(n).append(' ').append(from).append(' ').append(to).append('\n');
+        count++;
+        hanoi(n - 1, spare, from, to);       // and back on top of the big disk
+    }
+
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        hanoi(in.nextInt(), 'A', 'B', 'C');
+        System.out.println(count);
+        System.out.print(moves);
+    }
+}
+### b-binary-strings
+import java.util.*;
+
+public class Main {
+    static int n;
+    static StringBuilder out = new StringBuilder();
+
+    static void build(StringBuilder path) {
+        if (path.length() == n) {
+            out.append(path).append('\n');
+            return;
+        }
+        for (char c = '0'; c <= '1'; c++) {
+            path.append(c);                          // choose
+            build(path);                             // explore
+            path.deleteCharAt(path.length() - 1);    // un-choose
+        }
+    }
+
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        n = in.nextInt();
+        build(new StringBuilder());
+        System.out.print(out);
+    }
+}
+### b-subsets
+import java.util.*;
+
+public class Main {
+    static int n;
+    static int[] a;
+    static StringBuilder out = new StringBuilder();
+
+    static void go(int start, List<Integer> path) {
+        if (path.isEmpty()) {
+            out.append("EMPTY\n");
+        } else {
+            for (int i = 0; i < path.size(); i++) out.append(i > 0 ? " " : "").append(path.get(i));
+            out.append('\n');
+        }
+        for (int j = start; j < n; j++) {
+            path.add(a[j]);                          // choose
+            go(j + 1, path);                         // explore (only later numbers)
+            path.remove(path.size() - 1);            // un-choose
+        }
+    }
+
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        n = in.nextInt();
+        a = new int[n];
+        for (int i = 0; i < n; i++) a[i] = in.nextInt();
+        go(0, new ArrayList<>());
+        System.out.print(out);
+    }
+}
+### b-subset-sum-count
+import java.util.*;
+
+public class Main {
+    static int n;
+    static int[] a;
+
+    static long count(int i, int remaining) {
+        if (remaining < 0) return 0;                 // pruning (all numbers are positive)
+        if (i == n) return remaining == 0 ? 1 : 0;
+        return count(i + 1, remaining - a[i])        // take a[i]
+             + count(i + 1, remaining);              // skip a[i]
+    }
+
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        n = in.nextInt();
+        int k = in.nextInt();
+        a = new int[n];
+        for (int i = 0; i < n; i++) a[i] = in.nextInt();
+        System.out.println(count(0, k));
+    }
+}
+### b-permutations
+import java.util.*;
+
+public class Main {
+    static int n;
+    static int[] a;
+    static boolean[] used;
+    static StringBuilder out = new StringBuilder();
+
+    static void go(List<Integer> path) {
+        if (path.size() == n) {
+            for (int i = 0; i < n; i++) out.append(i > 0 ? " " : "").append(path.get(i));
+            out.append('\n');
+            return;
+        }
+        for (int i = 0; i < n; i++) {
+            if (used[i]) continue;
+            used[i] = true;                          // choose
+            path.add(a[i]);
+            go(path);                                // explore
+            path.remove(path.size() - 1);            // un-choose
+            used[i] = false;
+        }
+    }
+
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        n = in.nextInt();
+        a = new int[n];
+        used = new boolean[n];
+        for (int i = 0; i < n; i++) a[i] = in.nextInt();
+        go(new ArrayList<>());
+        System.out.print(out);
+    }
+}
+### b-parentheses
+import java.util.*;
+
+public class Main {
+    static int n;
+    static StringBuilder out = new StringBuilder();
+
+    static void go(StringBuilder path, int opened, int closed) {
+        if (path.length() == 2 * n) {
+            out.append(path).append('\n');
+            return;
+        }
+        if (opened < n) {                            // we may still open one
+            path.append('(');
+            go(path, opened + 1, closed);
+            path.deleteCharAt(path.length() - 1);
+        }
+        if (closed < opened) {                       // we may close one that is open
+            path.append(')');
+            go(path, opened, closed + 1);
+            path.deleteCharAt(path.length() - 1);
+        }
+    }
+
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        n = in.nextInt();
+        go(new StringBuilder(), 0, 0);
+        System.out.print(out);
+    }
+}
+### b-nqueens-count
+import java.util.*;
+
+public class Main {
+    static int n;
+    static boolean[] cols, d1, d2;
+
+    static int place(int row) {
+        if (row == n) return 1;
+        int total = 0;
+        for (int col = 0; col < n; col++) {
+            if (cols[col] || d1[row + col] || d2[row - col + n]) continue;
+            cols[col] = d1[row + col] = d2[row - col + n] = true;      // choose
+            total += place(row + 1);                                   // explore
+            cols[col] = d1[row + col] = d2[row - col + n] = false;     // un-choose
+        }
+        return total;
+    }
+
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        n = in.nextInt();
+        cols = new boolean[n];
+        d1 = new boolean[2 * n];
+        d2 = new boolean[2 * n + 1];
+        System.out.println(place(0));
+    }
+}
+### b-nqueens-board
+import java.util.*;
+
+public class Main {
+    static int n;
+    static int[] queenCol;
+
+    static boolean safe(int row, int col) {
+        for (int r = 0; r < row; r++) {
+            int c = queenCol[r];
+            if (c == col || Math.abs(c - col) == row - r) return false;
+        }
+        return true;
+    }
+
+    static boolean place(int row) {
+        if (row == n) return true;
+        for (int col = 0; col < n; col++) {
+            if (safe(row, col)) {
+                queenCol[row] = col;                 // choose
+                if (place(row + 1)) return true;     // explore: stop at the first full board
+                queenCol[row] = -1;                  // un-choose
+            }
+        }
+        return false;
+    }
+
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        n = in.nextInt();
+        queenCol = new int[n];
+        Arrays.fill(queenCol, -1);
+        if (!place(0)) {
+            System.out.println("No solution");
+            return;
+        }
+        StringBuilder out = new StringBuilder();
+        for (int r = 0; r < n; r++) {
+            for (int c = 0; c < n; c++) out.append(queenCol[r] == c ? 'Q' : '.');
+            out.append('\n');
+        }
+        System.out.print(out);
+    }
+}
+### b-rat-maze
+import java.util.*;
+
+public class Main {
+    static int R, C;
+    static int[][] grid;
+    static boolean[][] seen;
+    static final int[][] MOVES = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+
+    static long dfs(int r, int c) {
+        if (r == R - 1 && c == C - 1) return 1;
+        seen[r][c] = true;                           // choose
+        long total = 0;
+        for (int[] m : MOVES) {
+            int nr = r + m[0], nc = c + m[1];
+            if (nr >= 0 && nr < R && nc >= 0 && nc < C && grid[nr][nc] == 0 && !seen[nr][nc])
+                total += dfs(nr, nc);                // explore
+        }
+        seen[r][c] = false;                          // un-choose
+        return total;
+    }
+
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        R = in.nextInt();
+        C = in.nextInt();
+        grid = new int[R][C];
+        seen = new boolean[R][C];
+        for (int r = 0; r < R; r++)
+            for (int c = 0; c < C; c++) grid[r][c] = in.nextInt();
+        boolean blocked = grid[0][0] == 1 || grid[R - 1][C - 1] == 1;
+        System.out.println(blocked ? 0 : dfs(0, 0));
+    }
+}
+### b-sudoku
+import java.util.*;
+
+public class Main {
+    static int[][] grid = new int[9][9];
+
+    static boolean ok(int r, int c, int d) {
+        for (int j = 0; j < 9; j++) if (grid[r][j] == d) return false;   // row
+        for (int i = 0; i < 9; i++) if (grid[i][c] == d) return false;   // column
+        int br = r / 3 * 3, bc = c / 3 * 3;                              // top-left of the 3x3 box
+        for (int i = br; i < br + 3; i++)
+            for (int j = bc; j < bc + 3; j++)
+                if (grid[i][j] == d) return false;
+        return true;
+    }
+
+    static boolean solve() {
+        for (int r = 0; r < 9; r++) {
+            for (int c = 0; c < 9; c++) {
+                if (grid[r][c] != 0) continue;
+                for (int d = 1; d <= 9; d++) {
+                    if (ok(r, c, d)) {
+                        grid[r][c] = d;              // choose
+                        if (solve()) return true;    // explore
+                        grid[r][c] = 0;              // un-choose
+                    }
+                }
+                return false;                        // no digit fits here: go back
+            }
+        }
+        return true;                                 // no empty cell left
+    }
+
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        for (int r = 0; r < 9; r++) {
+            String line = in.next();
+            for (int c = 0; c < 9; c++) grid[r][c] = line.charAt(c) - '0';
+        }
+        solve();
+        StringBuilder out = new StringBuilder();
+        for (int r = 0; r < 9; r++) {
+            for (int c = 0; c < 9; c++) out.append(grid[r][c]);
+            out.append('\n');
+        }
+        System.out.print(out);
+    }
+}

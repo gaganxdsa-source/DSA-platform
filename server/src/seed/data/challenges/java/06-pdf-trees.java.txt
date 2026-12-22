@@ -1,0 +1,701 @@
+### pdf-bt-univalued
+import java.util.*;
+
+public class Main {
+    static class Node {
+        int v;
+        Node l, r;
+        Node(int v) { this.v = v; }
+    }
+
+    // Level-order tokens: "N" means "no node here"; the next two tokens belong to the next waiting node.
+    static Node build(String[] t, int from) {
+        if (from >= t.length || t[from].equals("N")) return null;
+        Node root = new Node(Integer.parseInt(t[from]));
+        Queue<Node> queue = new ArrayDeque<>();
+        queue.add(root);
+        int i = from + 1;
+        while (!queue.isEmpty() && i < t.length) {
+            Node node = queue.poll();
+            if (i < t.length && !t[i].equals("N")) { node.l = new Node(Integer.parseInt(t[i])); queue.add(node.l); }
+            i++;
+            if (i < t.length && !t[i].equals("N")) { node.r = new Node(Integer.parseInt(t[i])); queue.add(node.r); }
+            i++;
+        }
+        return root;
+    }
+
+    static String levels(Node root) {
+        StringBuilder out = new StringBuilder();
+        List<Node> level = new ArrayList<>();
+        if (root != null) level.add(root);
+        while (!level.isEmpty()) {
+            List<Node> next = new ArrayList<>();
+            for (int i = 0; i < level.size(); i++) {
+                Node n = level.get(i);
+                out.append(i > 0 ? " " : "").append(n.v);
+                if (n.l != null) next.add(n.l);
+                if (n.r != null) next.add(n.r);
+            }
+            out.append('\n');
+            level = next;
+        }
+        return out.toString();
+    }
+
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int m = in.nextInt();
+        String[] t = new String[m];
+        for (int i = 0; i < m; i++) t[i] = in.next();
+        Node root = build(t, 0);
+        Set<String> values = new HashSet<>();
+        for (String x : t) if (!x.equals("N")) values.add(x);
+        System.out.println(values.size() == 1 ? "YES" : "NO");
+    }
+}
+### pdf-bt-invert
+import java.util.*;
+
+public class Main {
+    static class Node {
+        int v;
+        Node l, r;
+        Node(int v) { this.v = v; }
+    }
+
+    // Level-order tokens: "N" means "no node here"; the next two tokens belong to the next waiting node.
+    static Node build(String[] t, int from) {
+        if (from >= t.length || t[from].equals("N")) return null;
+        Node root = new Node(Integer.parseInt(t[from]));
+        Queue<Node> queue = new ArrayDeque<>();
+        queue.add(root);
+        int i = from + 1;
+        while (!queue.isEmpty() && i < t.length) {
+            Node node = queue.poll();
+            if (i < t.length && !t[i].equals("N")) { node.l = new Node(Integer.parseInt(t[i])); queue.add(node.l); }
+            i++;
+            if (i < t.length && !t[i].equals("N")) { node.r = new Node(Integer.parseInt(t[i])); queue.add(node.r); }
+            i++;
+        }
+        return root;
+    }
+
+    static String levels(Node root) {
+        StringBuilder out = new StringBuilder();
+        List<Node> level = new ArrayList<>();
+        if (root != null) level.add(root);
+        while (!level.isEmpty()) {
+            List<Node> next = new ArrayList<>();
+            for (int i = 0; i < level.size(); i++) {
+                Node n = level.get(i);
+                out.append(i > 0 ? " " : "").append(n.v);
+                if (n.l != null) next.add(n.l);
+                if (n.r != null) next.add(n.r);
+            }
+            out.append('\n');
+            level = next;
+        }
+        return out.toString();
+    }
+
+    static void mirror(Node n) {
+        if (n == null) return;
+        Node tmp = n.l; n.l = n.r; n.r = tmp;            // swap the two children
+        mirror(n.l);
+        mirror(n.r);
+    }
+
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int m = in.nextInt();
+        String[] t = new String[m];
+        for (int i = 0; i < m; i++) t[i] = in.next();
+        Node root = build(t, 0);
+        mirror(root);
+        System.out.print(levels(root));
+    }
+}
+### pdf-bt-delete-leaves
+import java.util.*;
+
+public class Main {
+    static class Node {
+        int v;
+        Node l, r;
+        Node(int v) { this.v = v; }
+    }
+
+    // Level-order tokens: "N" means "no node here"; the next two tokens belong to the next waiting node.
+    static Node build(String[] t, int from) {
+        if (from >= t.length || t[from].equals("N")) return null;
+        Node root = new Node(Integer.parseInt(t[from]));
+        Queue<Node> queue = new ArrayDeque<>();
+        queue.add(root);
+        int i = from + 1;
+        while (!queue.isEmpty() && i < t.length) {
+            Node node = queue.poll();
+            if (i < t.length && !t[i].equals("N")) { node.l = new Node(Integer.parseInt(t[i])); queue.add(node.l); }
+            i++;
+            if (i < t.length && !t[i].equals("N")) { node.r = new Node(Integer.parseInt(t[i])); queue.add(node.r); }
+            i++;
+        }
+        return root;
+    }
+
+    static String levels(Node root) {
+        StringBuilder out = new StringBuilder();
+        List<Node> level = new ArrayList<>();
+        if (root != null) level.add(root);
+        while (!level.isEmpty()) {
+            List<Node> next = new ArrayList<>();
+            for (int i = 0; i < level.size(); i++) {
+                Node n = level.get(i);
+                out.append(i > 0 ? " " : "").append(n.v);
+                if (n.l != null) next.add(n.l);
+                if (n.r != null) next.add(n.r);
+            }
+            out.append('\n');
+            level = next;
+        }
+        return out.toString();
+    }
+
+    static Node clean(Node n, int x) {
+        if (n == null) return null;
+        n.l = clean(n.l, x);                             // children first (post-order)
+        n.r = clean(n.r, x);
+        if (n.l == null && n.r == null && n.v == x) return null;   // became a leaf with value x: remove it
+        return n;
+    }
+
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int m = in.nextInt();
+        int x = in.nextInt();
+        String[] t = new String[m];
+        for (int i = 0; i < m; i++) t[i] = in.next();
+        Node root = clean(build(t, 0), x);
+        System.out.print(root == null ? "EMPTY\n" : levels(root));
+    }
+}
+### pdf-bt-duplicate-subtrees
+import java.util.*;
+
+public class Main {
+    static class Node {
+        int v;
+        Node l, r;
+        Node(int v) { this.v = v; }
+    }
+
+    // Level-order tokens: "N" means "no node here"; the next two tokens belong to the next waiting node.
+    static Node build(String[] t, int from) {
+        if (from >= t.length || t[from].equals("N")) return null;
+        Node root = new Node(Integer.parseInt(t[from]));
+        Queue<Node> queue = new ArrayDeque<>();
+        queue.add(root);
+        int i = from + 1;
+        while (!queue.isEmpty() && i < t.length) {
+            Node node = queue.poll();
+            if (i < t.length && !t[i].equals("N")) { node.l = new Node(Integer.parseInt(t[i])); queue.add(node.l); }
+            i++;
+            if (i < t.length && !t[i].equals("N")) { node.r = new Node(Integer.parseInt(t[i])); queue.add(node.r); }
+            i++;
+        }
+        return root;
+    }
+
+    static String levels(Node root) {
+        StringBuilder out = new StringBuilder();
+        List<Node> level = new ArrayList<>();
+        if (root != null) level.add(root);
+        while (!level.isEmpty()) {
+            List<Node> next = new ArrayList<>();
+            for (int i = 0; i < level.size(); i++) {
+                Node n = level.get(i);
+                out.append(i > 0 ? " " : "").append(n.v);
+                if (n.l != null) next.add(n.l);
+                if (n.r != null) next.add(n.r);
+            }
+            out.append('\n');
+            level = next;
+        }
+        return out.toString();
+    }
+
+    static Map<String, Integer> seen = new HashMap<>();
+    static List<Integer> dups = new ArrayList<>();
+
+    // The text of a subtree: two subtrees are duplicates exactly when their texts are equal.
+    static String ser(Node n) {
+        if (n == null) return "#";
+        String s = n.v + "(" + ser(n.l) + "," + ser(n.r) + ")";
+        int times = seen.merge(s, 1, Integer::sum);
+        if (times == 2) dups.add(n.v);                   // report it the second time only
+        return s;
+    }
+
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int m = in.nextInt();
+        String[] t = new String[m];
+        for (int i = 0; i < m; i++) t[i] = in.next();
+        Node root = build(t, 0);
+        ser(root);
+        Collections.sort(dups);
+        System.out.println(dups.size());
+        if (!dups.isEmpty()) {
+            StringBuilder out = new StringBuilder();
+            for (int i = 0; i < dups.size(); i++) out.append(i > 0 ? " " : "").append(dups.get(i));
+            System.out.println(out);
+        }
+    }
+}
+### pdf-bt-max-path-sum
+import java.util.*;
+
+public class Main {
+    static class Node {
+        int v;
+        Node l, r;
+        Node(int v) { this.v = v; }
+    }
+
+    // Level-order tokens: "N" means "no node here"; the next two tokens belong to the next waiting node.
+    static Node build(String[] t, int from) {
+        if (from >= t.length || t[from].equals("N")) return null;
+        Node root = new Node(Integer.parseInt(t[from]));
+        Queue<Node> queue = new ArrayDeque<>();
+        queue.add(root);
+        int i = from + 1;
+        while (!queue.isEmpty() && i < t.length) {
+            Node node = queue.poll();
+            if (i < t.length && !t[i].equals("N")) { node.l = new Node(Integer.parseInt(t[i])); queue.add(node.l); }
+            i++;
+            if (i < t.length && !t[i].equals("N")) { node.r = new Node(Integer.parseInt(t[i])); queue.add(node.r); }
+            i++;
+        }
+        return root;
+    }
+
+    static String levels(Node root) {
+        StringBuilder out = new StringBuilder();
+        List<Node> level = new ArrayList<>();
+        if (root != null) level.add(root);
+        while (!level.isEmpty()) {
+            List<Node> next = new ArrayList<>();
+            for (int i = 0; i < level.size(); i++) {
+                Node n = level.get(i);
+                out.append(i > 0 ? " " : "").append(n.v);
+                if (n.l != null) next.add(n.l);
+                if (n.r != null) next.add(n.r);
+            }
+            out.append('\n');
+            level = next;
+        }
+        return out.toString();
+    }
+
+    static long best = Long.MIN_VALUE;
+
+    // Best path that goes DOWN from n; also records the best path that bends at n.
+    static long down(Node n) {
+        if (n == null) return 0;
+        long l = Math.max(0, down(n.l));                 // ignore a side that would lower the sum
+        long r = Math.max(0, down(n.r));
+        best = Math.max(best, n.v + l + r);
+        return n.v + Math.max(l, r);
+    }
+
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int m = in.nextInt();
+        String[] t = new String[m];
+        for (int i = 0; i < m; i++) t[i] = in.next();
+        Node root = build(t, 0);
+        down(root);
+        System.out.println(best);
+    }
+}
+### pdf-bst-closest
+import java.util.*;
+
+public class Main {
+    static class Node {
+        int v;
+        Node l, r;
+        Node(int v) { this.v = v; }
+    }
+
+    static Node insert(Node root, int v) {
+        if (root == null) return new Node(v);
+        Node cur = root;
+        while (true) {
+            if (v < cur.v) {
+                if (cur.l == null) { cur.l = new Node(v); break; }
+                cur = cur.l;
+            } else {
+                if (cur.r == null) { cur.r = new Node(v); break; }
+                cur = cur.r;
+            }
+        }
+        return root;
+    }
+
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int n = in.nextInt();
+        long k = in.nextLong();
+        Node root = null;
+        for (int i = 0; i < n; i++) root = insert(root, in.nextInt());
+        long best = root.v;
+        Node cur = root;
+        while (cur != null) {                            // walk down like a normal search for K
+            long diff = Math.abs(cur.v - k), bestDiff = Math.abs(best - k);
+            if (diff < bestDiff || (diff == bestDiff && cur.v < best)) best = cur.v;
+            cur = k < cur.v ? cur.l : cur.r;
+        }
+        System.out.println(best);
+    }
+}
+### pdf-bst-kth-smallest
+import java.util.*;
+
+public class Main {
+    static class Node {
+        int v;
+        Node l, r;
+        Node(int v) { this.v = v; }
+    }
+
+    static Node insert(Node root, int v) {
+        if (root == null) return new Node(v);
+        Node cur = root;
+        while (true) {
+            if (v < cur.v) {
+                if (cur.l == null) { cur.l = new Node(v); break; }
+                cur = cur.l;
+            } else {
+                if (cur.r == null) { cur.r = new Node(v); break; }
+                cur = cur.r;
+            }
+        }
+        return root;
+    }
+
+    static int k, seen = 0, answer;
+
+    static void inorder(Node n) {                        // left, node, right: increasing order
+        if (n == null || seen >= k) return;
+        inorder(n.l);
+        if (++seen == k) answer = n.v;
+        inorder(n.r);
+    }
+
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int n = in.nextInt();
+        k = in.nextInt();
+        Node root = null;
+        for (int i = 0; i < n; i++) root = insert(root, in.nextInt());
+        inorder(root);
+        System.out.println(answer);
+    }
+}
+### pdf-bst-two-sum
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int n1 = in.nextInt(), n2 = in.nextInt();
+        long x = in.nextLong();
+        Set<Long> first = new HashSet<>();               // the order of insertion does not matter for the values
+        for (int i = 0; i < n1; i++) first.add(in.nextLong());
+        long pairs = 0;
+        for (int i = 0; i < n2; i++)
+            if (first.contains(x - in.nextLong())) pairs++;
+        System.out.println(pairs);
+    }
+}
+### pdf-bst-max-sum-subtree
+import java.util.*;
+
+public class Main {
+    static class Node {
+        int v;
+        Node l, r;
+        Node(int v) { this.v = v; }
+    }
+
+    // Level-order tokens: "N" means "no node here"; the next two tokens belong to the next waiting node.
+    static Node build(String[] t, int from) {
+        if (from >= t.length || t[from].equals("N")) return null;
+        Node root = new Node(Integer.parseInt(t[from]));
+        Queue<Node> queue = new ArrayDeque<>();
+        queue.add(root);
+        int i = from + 1;
+        while (!queue.isEmpty() && i < t.length) {
+            Node node = queue.poll();
+            if (i < t.length && !t[i].equals("N")) { node.l = new Node(Integer.parseInt(t[i])); queue.add(node.l); }
+            i++;
+            if (i < t.length && !t[i].equals("N")) { node.r = new Node(Integer.parseInt(t[i])); queue.add(node.r); }
+            i++;
+        }
+        return root;
+    }
+
+    static String levels(Node root) {
+        StringBuilder out = new StringBuilder();
+        List<Node> level = new ArrayList<>();
+        if (root != null) level.add(root);
+        while (!level.isEmpty()) {
+            List<Node> next = new ArrayList<>();
+            for (int i = 0; i < level.size(); i++) {
+                Node n = level.get(i);
+                out.append(i > 0 ? " " : "").append(n.v);
+                if (n.l != null) next.add(n.l);
+                if (n.r != null) next.add(n.r);
+            }
+            out.append('\n');
+            level = next;
+        }
+        return out.toString();
+    }
+
+    static long best = 0;
+    static final long INF = Long.MAX_VALUE / 4;
+
+    // Returns {isBST, sum, min, max} of the subtree.
+    static long[] go(Node n) {
+        if (n == null) return new long[]{1, 0, INF, -INF};
+        long[] l = go(n.l), r = go(n.r);
+        if (l[0] == 1 && r[0] == 1 && l[3] < n.v && n.v < r[2]) {
+            long sum = l[1] + r[1] + n.v;
+            best = Math.max(best, sum);
+            return new long[]{1, sum, Math.min(l[2], n.v), Math.max(r[3], n.v)};
+        }
+        return new long[]{0, 0, -INF, INF};
+    }
+
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int m = in.nextInt();
+        String[] t = new String[m];
+        for (int i = 0; i < m; i++) t[i] = in.next();
+        Node root = build(t, 0);
+        go(root);
+        System.out.println(best);
+    }
+}
+### pdf-gr-min-depth
+import java.util.*;
+
+public class Main {
+    static class Node {
+        int v;
+        Node l, r;
+        Node(int v) { this.v = v; }
+    }
+
+    // Level-order tokens: "N" means "no node here"; the next two tokens belong to the next waiting node.
+    static Node build(String[] t, int from) {
+        if (from >= t.length || t[from].equals("N")) return null;
+        Node root = new Node(Integer.parseInt(t[from]));
+        Queue<Node> queue = new ArrayDeque<>();
+        queue.add(root);
+        int i = from + 1;
+        while (!queue.isEmpty() && i < t.length) {
+            Node node = queue.poll();
+            if (i < t.length && !t[i].equals("N")) { node.l = new Node(Integer.parseInt(t[i])); queue.add(node.l); }
+            i++;
+            if (i < t.length && !t[i].equals("N")) { node.r = new Node(Integer.parseInt(t[i])); queue.add(node.r); }
+            i++;
+        }
+        return root;
+    }
+
+    static String levels(Node root) {
+        StringBuilder out = new StringBuilder();
+        List<Node> level = new ArrayList<>();
+        if (root != null) level.add(root);
+        while (!level.isEmpty()) {
+            List<Node> next = new ArrayList<>();
+            for (int i = 0; i < level.size(); i++) {
+                Node n = level.get(i);
+                out.append(i > 0 ? " " : "").append(n.v);
+                if (n.l != null) next.add(n.l);
+                if (n.r != null) next.add(n.r);
+            }
+            out.append('\n');
+            level = next;
+        }
+        return out.toString();
+    }
+
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int m = in.nextInt();
+        String[] t = new String[m];
+        for (int i = 0; i < m; i++) t[i] = in.next();
+        Node root = build(t, 0);
+        List<Node> level = new ArrayList<>();
+        level.add(root);
+        int depth = 1;
+        while (true) {
+            boolean leafHere = false;
+            List<Node> next = new ArrayList<>();
+            for (Node n : level) {
+                if (n.l == null && n.r == null) leafHere = true;
+                if (n.l != null) next.add(n.l);
+                if (n.r != null) next.add(n.r);
+            }
+            if (leafHere) break;                          // the first level with a leaf is the answer
+            level = next;
+            depth++;
+        }
+        System.out.println(depth);
+    }
+}
+### pdf-gr-rotten-oranges
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int r = in.nextInt(), c = in.nextInt();
+        int[][] g = new int[r][c];
+        Queue<int[]> q = new ArrayDeque<>();
+        int fresh = 0;
+        for (int i = 0; i < r; i++) {
+            for (int j = 0; j < c; j++) {
+                g[i][j] = in.nextInt();
+                if (g[i][j] == 2) q.add(new int[]{i, j});       // every rotten orange starts the wave together
+                if (g[i][j] == 1) fresh++;
+            }
+        }
+        int[] di = {1, -1, 0, 0}, dj = {0, 0, 1, -1};
+        int minutes = 0;
+        while (!q.isEmpty() && fresh > 0) {
+            for (int size = q.size(); size > 0; size--) {       // one round = one minute
+                int[] cell = q.poll();
+                for (int d = 0; d < 4; d++) {
+                    int ni = cell[0] + di[d], nj = cell[1] + dj[d];
+                    if (ni >= 0 && ni < r && nj >= 0 && nj < c && g[ni][nj] == 1) {
+                        g[ni][nj] = 2;
+                        fresh--;
+                        q.add(new int[]{ni, nj});
+                    }
+                }
+            }
+            minutes++;
+        }
+        System.out.println(fresh > 0 ? -1 : minutes);
+    }
+}
+### pdf-gr-largest-region
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int r = in.nextInt(), c = in.nextInt();
+        int[][] g = new int[r][c];
+        for (int i = 0; i < r; i++)
+            for (int j = 0; j < c; j++) g[i][j] = in.nextInt();
+        int best = 0;
+        for (int i = 0; i < r; i++) {
+            for (int j = 0; j < c; j++) {
+                if (g[i][j] != 1) continue;
+                g[i][j] = 0;                                    // mark as visited
+                Deque<int[]> stack = new ArrayDeque<>();
+                stack.push(new int[]{i, j});
+                int size = 0;
+                while (!stack.isEmpty()) {
+                    int[] cell = stack.pop();
+                    size++;
+                    for (int dx = -1; dx <= 1; dx++) {          // 8 neighbours, diagonals included
+                        for (int dy = -1; dy <= 1; dy++) {
+                            int nx = cell[0] + dx, ny = cell[1] + dy;
+                            if (nx >= 0 && nx < r && ny >= 0 && ny < c && g[nx][ny] == 1) {
+                                g[nx][ny] = 0;
+                                stack.push(new int[]{nx, ny});
+                            }
+                        }
+                    }
+                }
+                best = Math.max(best, size);
+            }
+        }
+        System.out.println(best);
+    }
+}
+### pdf-gr-word-ladder
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int n = in.nextInt();
+        Set<String> words = new HashSet<>();
+        for (int i = 0; i < n; i++) words.add(in.next());
+        String start = in.next(), target = in.next();
+        Set<String> seen = new HashSet<>();
+        seen.add(start);
+        Queue<String> q = new ArrayDeque<>();
+        q.add(start);
+        int length = 1, answer = 0;
+        while (!q.isEmpty() && answer == 0) {
+            for (int size = q.size(); size > 0; size--) {       // one round = one more word in the chain
+                String w = q.poll();
+                if (w.equals(target)) { answer = length; break; }
+                char[] chars = w.toCharArray();
+                for (int i = 0; i < chars.length; i++) {
+                    char original = chars[i];
+                    for (char ch = 'A'; ch <= 'Z'; ch++) {      // change one letter
+                        chars[i] = ch;
+                        String next = new String(chars);
+                        if (words.contains(next) && seen.add(next)) q.add(next);
+                    }
+                    chars[i] = original;
+                }
+            }
+            length++;
+        }
+        System.out.println(answer);
+    }
+}
+### pdf-oop-complex-numbers
+import java.util.*;
+
+public class Main {
+    static class Complex {
+        private final long real, imaginary;
+
+        Complex(long real, long imaginary) {
+            this.real = real;
+            this.imaginary = imaginary;
+        }
+
+        Complex add(Complex o) { return new Complex(real + o.real, imaginary + o.imaginary); }
+
+        Complex subtract(Complex o) { return new Complex(real - o.real, imaginary - o.imaginary); }
+
+        Complex multiply(Complex o) {                           // (a+bi)(c+di) = (ac - bd) + (ad + bc)i
+            return new Complex(real * o.real - imaginary * o.imaginary, real * o.imaginary + imaginary * o.real);
+        }
+
+        @Override
+        public String toString() { return real + " " + imaginary; }
+    }
+
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        Complex x = new Complex(in.nextLong(), in.nextLong());
+        Complex y = new Complex(in.nextLong(), in.nextLong());
+        System.out.println(x.add(y));
+        System.out.println(x.subtract(y));
+        System.out.println(x.multiply(y));
+    }
+}

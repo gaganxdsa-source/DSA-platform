@@ -1,8 +1,6 @@
 /** Assembles the home screen by asking each feature service for its own summary. */
 export class DashboardService {
-  constructor({ clock, planService, problemService, quizService, flashcardService, lessonService, pathService, mockService, topicRepository }) {
-    this.clock = clock;
-    this.planService = planService;
+  constructor({ problemService, quizService, flashcardService, lessonService, pathService, mockService, topicRepository }) {
     this.problemService = problemService;
     this.quizService = quizService;
     this.flashcardService = flashcardService;
@@ -12,13 +10,8 @@ export class DashboardService {
     this.topicRepository = topicRepository;
   }
 
-  exam() {
-    return this.clock.describe();
-  }
-
   async build() {
-    const [plan, problems, topicStats, weak, flashcards, lessons, mocks, topics, path] = await Promise.all([
-      this.planService.todaySummary(),
+    const [problems, topicStats, weak, flashcards, lessons, mocks, topics, path] = await Promise.all([
       this.problemService.solvedBreakdown(),
       this.quizService.topicStats(),
       this.quizService.weakTopics(),
@@ -36,8 +29,6 @@ export class DashboardService {
     const correct = topicStats.reduce((sum, row) => sum + row.correct, 0);
 
     return {
-      exam: this.clock.describe(),
-      plan,
       problems,
       quiz: { answered, correct, accuracy: answered ? correct / answered : 0, weakTopics: weak.map(label) },
       flashcards,

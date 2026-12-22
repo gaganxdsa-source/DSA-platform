@@ -1,3 +1,4 @@
+import { AppBrand } from '../models/AppBrand.js';
 import { Component } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api/index.js';
@@ -59,10 +60,10 @@ export class AuthPage extends Component {
       <div className="auth-page">
         <div className="auth-card">
           <div className="auth-brand">
-            <span className="brand-mark">IP</span>
+            <span className="brand-mark">{AppBrand.initials}</span>
             <div>
-              <strong>Infosys Prep Hub</strong>
-              <small>SP / DSE sprint</small>
+              <strong>{AppBrand.name}</strong>
+              <small>{AppBrand.tagline}</small>
             </div>
           </div>
           <h1>{registering ? 'Create your account' : 'Welcome back'}</h1>

@@ -4,14 +4,12 @@ import { FlashcardRepository } from './repositories/FlashcardRepository.js';
 import { CodingProblemRepository } from './repositories/CodingProblemRepository.js';
 import { QuizAttemptRepository } from './repositories/QuizAttemptRepository.js';
 import { MockSessionRepository } from './repositories/MockSessionRepository.js';
-import { StudyTaskRepository } from './repositories/StudyTaskRepository.js';
 import { LessonRepository } from './repositories/LessonRepository.js';
 import { ProgressRepository } from './repositories/ProgressRepository.js';
 import { FlashcardStateRepository } from './repositories/FlashcardStateRepository.js';
 import { UserRepository } from './repositories/UserRepository.js';
 import { LearningStepRepository } from './repositories/LearningStepRepository.js';
 
-import { ExamClock } from './services/ExamClock.js';
 import { ProgressService } from './services/ProgressService.js';
 import { TopicService } from './services/TopicService.js';
 import { QuizGrader } from './services/QuizGrader.js';
@@ -20,7 +18,12 @@ import { LeitnerScheduler } from './services/LeitnerScheduler.js';
 import { FlashcardService } from './services/FlashcardService.js';
 import { CodingProblemService } from './services/CodingProblemService.js';
 import { MockExamService } from './services/MockExamService.js';
-import { StudyPlanService } from './services/StudyPlanService.js';
+import { BookmarkRepository } from './repositories/BookmarkRepository.js';
+import { BookmarkService } from './services/BookmarkService.js';
+import { ScreenshotRepository } from './repositories/ScreenshotRepository.js';
+import { ScreenshotService } from './services/ScreenshotService.js';
+import { ScreenshotController } from './controllers/ScreenshotController.js';
+import { BookmarkController } from './controllers/BookmarkController.js';
 import { LessonService } from './services/LessonService.js';
 import { DashboardService } from './services/DashboardService.js';
 import { CodeRunnerService } from './services/CodeRunnerService.js';
@@ -42,7 +45,6 @@ import { CodingProblemController } from './controllers/CodingProblemController.j
 import { QuizController } from './controllers/QuizController.js';
 import { FlashcardController } from './controllers/FlashcardController.js';
 import { MockExamController } from './controllers/MockExamController.js';
-import { StudyPlanController } from './controllers/StudyPlanController.js';
 import { LessonController } from './controllers/LessonController.js';
 import { CodeController } from './controllers/CodeController.js';
 import { MediaController } from './controllers/MediaController.js';
@@ -68,7 +70,6 @@ export class Container {
     this.problemRepository = new CodingProblemRepository();
     this.attemptRepository = new QuizAttemptRepository();
     this.mockRepository = new MockSessionRepository();
-    this.taskRepository = new StudyTaskRepository();
     this.lessonRepository = new LessonRepository();
     this.progressRepository = new ProgressRepository();
     this.stepRepository = new LearningStepRepository();
@@ -92,7 +93,6 @@ export class Container {
         flashcardStateRepository: this.flashcardStateRepository,
       }),
     });
-    this.clock = new ExamClock(this.config.examDate, this.config.timezone);
     this.progressService = new ProgressService(this.progressRepository);
 
     this.topicService = new TopicService(
@@ -105,7 +105,8 @@ export class Container {
     this.flashcardService = new FlashcardService(this.flashcardRepository, this.flashcardStateRepository, new LeitnerScheduler());
     this.problemService = new CodingProblemService(this.problemRepository, this.progressService);
     this.mockService = new MockExamService(this.mockRepository, this.problemRepository, this.progressService);
-    this.planService = new StudyPlanService(this.taskRepository, this.progressService, this.clock);
+    this.bookmarkService = new BookmarkService(new BookmarkRepository());
+    this.screenshotService = new ScreenshotService(new ScreenshotRepository(), this.lessonRepository);
     this.lessonService = new LessonService(this.lessonRepository, this.progressService);
 
     this.codeRunner = new CodeRunnerService();
@@ -114,8 +115,6 @@ export class Container {
     this.pathService = new PathService(this.stepRepository, this.problemRepository, this.lessonRepository, this.progressService);
 
     this.dashboardService = new DashboardService({
-      clock: this.clock,
-      planService: this.planService,
       problemService: this.problemService,
       quizService: this.quizService,
       flashcardService: this.flashcardService,
@@ -130,7 +129,6 @@ export class Container {
       questionRepository: this.questionRepository,
       flashcardRepository: this.flashcardRepository,
       problemRepository: this.problemRepository,
-      taskRepository: this.taskRepository,
       lessonRepository: this.lessonRepository,
       progressRepository: this.progressRepository,
       stepRepository: this.stepRepository,
@@ -149,7 +147,8 @@ export class Container {
     this.quizController = new QuizController(this.quizService);
     this.flashcardController = new FlashcardController(this.flashcardService);
     this.mockController = new MockExamController(this.mockService);
-    this.planController = new StudyPlanController(this.planService);
+    this.screenshotController = new ScreenshotController(this.screenshotService);
+    this.bookmarkController = new BookmarkController(this.bookmarkService);
     this.lessonController = new LessonController(this.lessonService);
     this.codeController = new CodeController(this.codeRunner, this.judgeService);
     this.mediaController = new MediaController(this.mediaService);

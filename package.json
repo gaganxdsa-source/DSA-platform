@@ -1,8 +1,8 @@
 {
-  "name": "infosys-prep",
+  "name": "learning-hub",
   "version": "1.0.0",
   "private": true,
-  "description": "MERN study hub for the Infosys SP / DSE assessment",
+  "description": "MERN learning platform for engineering concepts: lessons, videos, coding practice and revision",
   "scripts": {
     "setup": "npm install && npm install --prefix server && npm install --prefix client",
     "dev": "concurrently -n api,web -c blue,green \"npm run dev --prefix server\" \"npm run dev --prefix client\"",

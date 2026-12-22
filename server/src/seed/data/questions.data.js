@@ -195,8 +195,8 @@ export const questions = [
   mcq('cn', 'Easy', 'HTTP status 404 means:', ['Server error', 'Unauthorised', 'Not found', 'Redirect'], 2, '4xx are client errors; 404 means the resource was not found.'),
   mcq('cn', 'Medium', 'The TCP connection setup is called:', ['Two-way handshake', 'Three-way handshake', 'Four-way handshake', 'Slow start'], 1, 'SYN, SYN-ACK, ACK.'),
 
-  // ---------- exam-strategy ----------
-  mcq('exam-strategy', 'Easy', 'You are stuck on the hardest problem after 10 minutes. The best move is:', ['Keep thinking for an hour', 'Write a brute-force solution for partial marks, then move on', 'Skip all problems', 'Copy a template without reading'], 1, 'Partial credit plus time for other problems beats a stalemate.'),
-  mcq('exam-strategy', 'Medium', 'The input has n up to 10^5. Which complexity is a safe target?', ['O(n^2)', 'O(n log n)', 'O(2^n)', 'O(n!)'], 1, 'About 1.7 million operations for n log n; n^2 would be 10^10.'),
-  mcq('exam-strategy', 'Medium', 'The sum of 10^5 values each up to 10^9 should be stored in:', ['int', 'long', 'short', 'byte'], 1, 'The sum can reach 10^14, which overflows int.'),
+  // ---------- problem-solving-strategy ----------
+  mcq('problem-solving-strategy', 'Easy', 'You are stuck on the hardest problem after 10 minutes. The best move is:', ['Keep thinking for an hour', 'Write a brute-force solution for partial marks, then move on', 'Skip all problems', 'Copy a template without reading'], 1, 'Partial credit plus time for other problems beats a stalemate.'),
+  mcq('problem-solving-strategy', 'Medium', 'The input has n up to 10^5. Which complexity is a safe target?', ['O(n^2)', 'O(n log n)', 'O(2^n)', 'O(n!)'], 1, 'About 1.7 million operations for n log n; n^2 would be 10^10.'),
+  mcq('problem-solving-strategy', 'Medium', 'The sum of 10^5 values each up to 10^9 should be stored in:', ['int', 'long', 'short', 'byte'], 1, 'The sum can reach 10^14, which overflows int.'),
 ];

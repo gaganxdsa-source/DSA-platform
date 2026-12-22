@@ -1,3 +1,4 @@
+import { javaSolutions } from '../seed/data/challenges/java/index.js';
 import { OutputComparer } from './OutputComparer.js';
 
 const BATCH = 6;
@@ -54,7 +55,7 @@ export class ChallengeBuilder {
         approach: definition.approach,
         timeComplexity: definition.time,
         spaceComplexity: definition.space,
-        solutions: { python: definition.python },
+        solutions: { ...(javaSolutions[definition.slug] ? { java: javaSolutions[definition.slug] } : {}), python: definition.python },
         examples: [],
       };
     } finally {

@@ -95,8 +95,8 @@ export const flashcards = [
   { topic: 'cn', front: 'TCP vs UDP?', back: 'TCP: connection-oriented, reliable, ordered. UDP: connectionless, fast, no delivery guarantee.' },
   { topic: 'cn', front: 'TCP three-way handshake?', back: 'SYN, SYN-ACK, ACK.' },
   { topic: 'cn', front: 'Layer of a router vs a switch?', back: 'Router: network layer (IP). Switch: data link layer (MAC).' },
-  // exam
-  { topic: 'exam-strategy', front: 'What do you do if stuck on a hard problem for 10 minutes?', back: 'Write the brute force for partial marks, then move on and return later.' },
-  { topic: 'exam-strategy', front: 'Fast input in Java?', back: 'BufferedReader plus StringTokenizer; collect output in a StringBuilder.' },
-  { topic: 'exam-strategy', front: 'Three edge cases to try on every problem?', back: 'Empty or size 1, all elements equal, and the maximum size input (time and overflow).' },
+  // problem-solving strategy
+  { topic: 'problem-solving-strategy', front: 'What do you do if stuck on a hard problem for 10 minutes?', back: 'Write the brute force for partial marks, then move on and return later.' },
+  { topic: 'problem-solving-strategy', front: 'Fast input in Java?', back: 'BufferedReader plus StringTokenizer; collect output in a StringBuilder.' },
+  { topic: 'problem-solving-strategy', front: 'Three edge cases to try on every problem?', back: 'Empty or size 1, all elements equal, and the maximum size input (time and overflow).' },
 ];

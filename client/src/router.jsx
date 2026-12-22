@@ -2,7 +2,8 @@ import { createBrowserRouter, Navigate } from 'react-router-dom';
 import { navigationService } from './services/NavigationService.js';
 import { AppLayout } from './components/layout/AppLayout.jsx';
 import { DashboardPage } from './pages/DashboardPage.jsx';
-import { PlanPage } from './pages/PlanPage.jsx';
+import { BookmarksPage } from './pages/BookmarksPage.jsx';
+import { ScreenshotsPage } from './pages/ScreenshotsPage.jsx';
 import { NotesPage } from './pages/NotesPage.jsx';
 import { NoteDetailPage } from './pages/NoteDetailPage.jsx';
 import { ProblemsPage } from './pages/ProblemsPage.jsx';
@@ -36,7 +37,8 @@ export const router = createBrowserRouter([
       { path: 'topics/:track', element: <TrackPage /> },
       { path: 'topics/:track/:slug/:part', element: <SectionPage /> },
       { path: 'topics/:track/:slug', element: <StepPage key="topic-step" /> },
-      { path: 'plan', element: <PlanPage /> },
+      { path: 'bookmarks', element: <BookmarksPage /> },
+      { path: 'screenshots', element: <ScreenshotsPage /> },
       { path: 'notes', element: <NotesPage /> },
       { path: 'notes/:slug', element: <NoteDetailPage /> },
       { path: 'problems', element: <ProblemsPage /> },

@@ -209,7 +209,7 @@ Odd n needs one extra x: x^7 = x^3 * x^3 * x.`,
       },
       {
         type: 'code',
-        title: 'Fast power with mod (exam style)',
+        title: 'Fast power with mod',
         lang: 'python',
         code: `MOD = 1_000_000_007
 
@@ -285,7 +285,7 @@ Space = depth of the stack (the deepest chain of calls).`,
       },
       {
         type: 'tip',
-        title: 'Exam use',
+        title: 'Where it is used',
         text: 'The constraints tell you what is allowed. N up to 20 means 2^N is fine. N up to 10 means N! is fine. N up to 10^5 or more means you need O(n) or O(n log n), so plain recursion with branching will time out and you should think DP.',
       },
     ],
@@ -293,7 +293,7 @@ Space = depth of the stack (the deepest chain of calls).`,
     watch: [
       ['Recursive Complexity Analysis (Factorial)', 'Learn the recurrence T(n) = T(n-1) + 1.'],
       ['Sum of N Numbers Analysis', 'Same idea on another example.'],
-      ['Recursion (Basics) Questions', 'Open the PDF and try 3 questions on paper.'],
+      ['Recursion (Basics) Questions', 'Open the PDF, or solve its questions right here by writing the code.'],
     ],
     challenges: [],
   },

@@ -1,11 +1,11 @@
-# Infosys Prep Hub
+# Learning Hub
 
-A local MERN app to prepare for the Infosys Specialist Programmer / Digital Specialist Engineer assessment.
+A MERN learning platform for engineering concepts: step-by-step lessons, lecture videos, coding practice with hidden tests, revision notes, quizzes and flashcards.
 
 ## Features
 - **Accounts**: sign up, sign in and log out. Every account has its own progress, quiz history, flashcard schedule, mock tests, code drafts and road position. The first account you create takes over any progress saved before accounts existed.
-- **DSA Topics** (sidebar): all 18 topics in one place, grouped into 6 study phases in the order you should learn them (Foundations; Arrays, strings and sorting; Linked structures; Recursion and backtracking; Trees and heaps; Exam-level problem solving). Cards are numbered and show progress, Start / Continue / Revisit. The order lives in `client/src/models/StudyOrder.js`.
-- **Dashboard**: live exam countdown, today's plan, weak topics, a **Study phases** card with progress for every phase and topic, coding progress and mock history.
+- **DSA Topics** (sidebar): all 18 topics in one place, grouped into 6 study phases in the order you should learn them (Foundations; Arrays, strings and sorting; Linked structures; Recursion and backtracking; Trees and heaps; Advanced problem solving). Cards are numbered and show progress, Start / Continue / Revisit. The order lives in `client/src/models/StudyOrder.js`.
+- **Dashboard**: your progress, weak topics, a **Study phases** card with progress for every phase and topic, coding progress and mock history.
 - **Road-trip topic pages** (`/topics/:topic`): every topic is a road. A vehicle waits at your current section and drives to the next when you finish one, then the section opens by itself. Seven themed worlds, gems, levels and weather. Scroll or drag to look around. Later sections stay locked until you finish the earlier ones.
 - **Small sections**: one section is exactly one thing, a single lecture video or a single practice question.
 - **Revision**: Netflix-style rows, one per topic in study order, with sliding video thumbnails and a pop-up player.
@@ -14,9 +14,11 @@ A local MERN app to prepare for the Infosys Specialist Programmer / Digital Spec
 - **Practice workspace**: statement, hints, solution and progress on the left; a fixed IDE on the right with a language picker, syntax highlighting, line numbers, timer, Run / Submit, Input and Result tabs and a drag-to-resize console. The width between the problem and the compiler can be dragged, and the compiler can go **full screen** (Esc leaves it). Python, Java and C++; input from stdin, output to stdout, like the exam.
 - **Mock test with a compiler**: the 3-problem timed test now has the same compiler beside every question.
 - **The app's own pop-ups**: confirm dialogs, toast messages for errors and good news, and custom drop-down lists. No browser alert, confirm or select lists. Scroll bars are hidden everywhere.
+- **PDF questions as coding problems**: every Questions section of the course (Recursion, Backtracking, DP, Time Complexity, Sorting, Divide & Conquer, Strings, 2D Arrays, Bits, ArrayList, Linked List, OOPS, Stack, Queue, Greedy, Heap, Binary Tree, BST and Graph) shows the PDF and, under it, its questions as real problems with the editor, Run and Submit against hidden tests. Each matching Solutions section shows the worked solutions right in the page. Code examples and solutions open in **Java** first (with a Python switch). The Java solutions live in `server/src/seed/data/challenges/java/*.java.txt`, and the lesson examples' Java versions in `server/src/seed/data/path/javaTwins.js`. More PDFs are added in `client/src/models/PdfQuestions.js` (which problems belong to which PDF) and `server/src/seed/data/challenges/pdfquestions.challenges.js` (the problems themselves).
+- **Bookmarks**: every course section has a Bookmark button. Your bookmarks are saved to your account and listed under "Bookmarks" in the left sidebar.
 - **Back button** on every page except the Dashboard.
 - **Icons**: Ant Design icons everywhere (`client/src/models/AppIcons.js`).
-- Revision notes / cheat sheets for 22 topics, 162 coding problems, 147 MCQs, 77 spaced-repetition flashcards, a 5-day sprint plan and a course tracker.
+- Revision notes / cheat sheets for 22 topics, 162 coding problems, 147 MCQs, 77 spaced-repetition flashcards, and a course tracker.
 
 ## Run it on your computer
 Needs Node 20+ and MongoDB running locally (`brew services start mongodb-community` if it is not).
@@ -28,7 +30,7 @@ cp server/.env.example server/.env     # then edit server/.env (see "Settings" b
 npm run dev                            # API on :5050, web on http://localhost:5173
 ```
 
-Open http://localhost:5173 and **create an account**. The study content seeds itself on first start. On your own computer `JWT_SECRET` may stay empty (a fixed development value is used). Never do that on a public server.
+Open http://localhost:5173 and **create an account**. The study content seeds itself on first start, and again whenever new built-in problems are added (your progress is kept). On your own computer `JWT_SECRET` may stay empty (a fixed development value is used). Never do that on a public server.
 
 Other scripts: `npm run seed` (reseed content), `npm run seed:reset` (also wipe everyone's progress), `npm run build` then `npm start` (one server on :5050 serving the built app).
 
@@ -45,7 +47,6 @@ Other scripts: `npm run seed` (reseed content), `npm run seed:reset` (also wipe 
 | `ALLOW_SIGNUP` | `false` stops new accounts being created (set it after you make yours) |
 | `SESSION_DAYS` | How long a login lasts (default 30) |
 | `CLIENT_ORIGIN` | Allowed browser origins, only if the app is hosted apart from the API |
-| `EXAM_DATE`, `APP_TIMEZONE` | Exam countdown |
 | `ENABLE_CODE_RUNNER` | `false` switches Run / Submit off |
 | `CODE_RUNS_PER_MINUTE` | Run / Submit limit per user |
 | `COURSE_DIR` | Folder with your course videos (local use only) |
@@ -59,7 +60,7 @@ cd infosys-prep
 git init
 git add .
 git status          # check: no .env, no node_modules, no server/.media-cache in the list
-git commit -m "Infosys Prep Hub"
+git commit -m "Learning Hub"
 git branch -M main
 git remote add origin https://github.com/YOUR_NAME/infosys-prep.git
 git push -u origin main
@@ -95,7 +96,7 @@ Client: class components only (no hooks). `BasePage` handles loading/error; `Nav
 
 ```
 server/src  config core errors middlewares models repositories services controllers routes seed utils
-client/src  api models services components(base common layout roadtrip revision code plan problems quiz flashcards notes mock dashboard) pages styles
+client/src  api models services components(base common layout roadtrip revision code problems quiz flashcards notes mock dashboard) pages styles
 ```
 
 ## Notes

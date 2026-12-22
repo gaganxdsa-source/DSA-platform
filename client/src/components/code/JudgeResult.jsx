@@ -58,7 +58,7 @@ export class JudgeResult extends Component {
             {failedSample && this.renderFailure(failedSample)}
             {!failedSample && failedHidden && (
               <p className="muted">
-                A hidden test failed ({failedHidden.status.replace('_', ' ')}). Hidden tests are like the real exam: think about edge cases (smallest and largest input)
+                A hidden test failed ({failedHidden.status.replace('_', ' ')}). Hidden tests are like a real online judge: think about edge cases (smallest and largest input)
                 and speed.
               </p>
             )}

@@ -8,7 +8,7 @@ const list = (seed, n, low = -100, high = 100) => new Rng(seed).ints(n, low, hig
 const one = (values) => `${values.length}\n${values.join(' ')}\n`;
 
 /**
- * Linked list problems. The list is given as its values from head to tail, so the exam-style
+ * Linked list problems. The list is given as its values from head to tail, so the practice-style
  * input stays simple; the idea you practise (pointers, head, tail) is the same.
  */
 export const linkedListChallenges = [
@@ -54,7 +54,7 @@ Repeat while curr exists:
 
 At the end prev is the new head.
 
-In this exam-style version you read the values into a list, so a reversed print is enough to check your output. But practise the 3-pointer loop on paper, it is asked in interviews all the time.`,
+In this practice-style version you read the values into a list, so a reversed print is enough to check your output. But practise the 3-pointer loop on paper, it is asked in interviews all the time.`,
     hints: ['Think prev / curr / next.', 'Save curr.next BEFORE you change it, or you lose the rest of the list.'],
     approach: 'Iterative pointer reversal in O(N) time and O(1) space.',
     time: 'O(N)',
@@ -129,7 +129,7 @@ print(*a if a else ['EMPTY'])
 
 Floyd's tortoise and hare: slow moves 1 step, fast moves 2 steps. If there is a loop, fast catches up and they meet inside the loop (like two runners on a circular track). If there is no loop, fast simply reaches the end.
 
-In this practice version the list is described by P, so the exam-style check is simply P != -1. In a real interview you must write the two-pointer code. Try writing it by hand on paper as well.`,
+In this practice version the list is described by P, so the practice-style check is simply P != -1. In a real interview you must write the two-pointer code. Try writing it by hand on paper as well.`,
     hints: ['A list ends if it has a null; a cycle has no null.', 'The tail pointing to index P means there is a cycle exactly when P is not -1.'],
     approach: 'Floyd: slow/fast pointers meet iff a cycle exists. Here the answer is P != -1.',
     time: 'O(N)',

@@ -13,7 +13,7 @@ const sectionSchema = new mongoose.Schema(
 const topicSchema = new mongoose.Schema({
   slug: { type: String, required: true, unique: true },
   title: { type: String, required: true },
-  group: { type: String, enum: ['DSA', 'Core CS', 'Exam'], required: true },
+  group: { type: String, enum: ['DSA', 'Core CS', 'Skills'], required: true },
   order: { type: Number, default: 0 },
   priority: { type: Number, min: 1, max: 3, default: 2 },
   estMinutes: { type: Number, default: 30 },

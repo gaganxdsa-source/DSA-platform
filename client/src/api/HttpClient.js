@@ -57,6 +57,10 @@ export class HttpClient {
     return this.request('PUT', path, body);
   }
 
+  delete(path) {
+    return this.request('DELETE', path);
+  }
+
   #query(params) {
     if (!params) return '';
     const search = new URLSearchParams();

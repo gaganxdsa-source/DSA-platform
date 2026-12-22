@@ -1,0 +1,489 @@
+### pdf-ll-intersection
+import java.util.*;
+
+public class Main {
+    static class Node {
+        int val;
+        Node next;
+        Node(int val) { this.val = val; }
+    }
+
+    static int length(Node n) {
+        int len = 0;
+        for (; n != null; n = n.next) len++;
+        return len;
+    }
+
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int a = in.nextInt(), b = in.nextInt(), c = in.nextInt();
+        Node headA = null, headB = null, shared = null, tailA = null, tailB = null, tailS = null;
+        for (int i = 0; i < a; i++) { Node n = new Node(in.nextInt()); if (tailA == null) headA = n; else tailA.next = n; tailA = n; }
+        for (int i = 0; i < b; i++) { Node n = new Node(in.nextInt()); if (tailB == null) headB = n; else tailB.next = n; tailB = n; }
+        for (int i = 0; i < c; i++) { Node n = new Node(in.nextInt()); if (tailS == null) shared = n; else tailS.next = n; tailS = n; }
+        if (tailA != null) tailA.next = shared; else headA = shared;    // both lists now end in the same shared nodes
+        if (tailB != null) tailB.next = shared; else headB = shared;
+
+        int lenA = length(headA), lenB = length(headB);
+        Node pa = headA, pb = headB;
+        for (int i = 0; i < lenA - lenB; i++) pa = pa.next;             // skip the extra nodes of the longer list
+        for (int i = 0; i < lenB - lenA; i++) pb = pb.next;
+        while (pa != pb) {                                              // same node object = the meeting point
+            pa = pa.next;
+            pb = pb.next;
+        }
+        System.out.println(pa == null ? -1 : pa.val);
+    }
+}
+### pdf-ll-delete-after
+import java.util.*;
+
+public class Main {
+    static class Node {
+        int val;
+        Node next;
+        Node(int val) { this.val = val; }
+    }
+
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int l = in.nextInt(), m = in.nextInt(), n = in.nextInt();
+        Node head = null, tail = null;
+        for (int i = 0; i < l; i++) {
+            Node node = new Node(in.nextInt());
+            if (tail == null) head = node; else tail.next = node;
+            tail = node;
+        }
+        Node cur = head;
+        while (cur != null) {
+            for (int i = 1; i < m && cur != null; i++) cur = cur.next;  // keep M nodes
+            if (cur == null) break;
+            Node skip = cur.next;
+            for (int i = 0; i < n && skip != null; i++) skip = skip.next;   // delete the next N nodes
+            cur.next = skip;                                            // by linking past them
+            cur = skip;
+        }
+        StringBuilder out = new StringBuilder();
+        for (Node p = head; p != null; p = p.next) out.append(p == head ? "" : " ").append(p.val);
+        System.out.println(out);
+    }
+}
+### pdf-ll-swap-nodes
+import java.util.*;
+
+public class Main {
+    static class Node {
+        String val;
+        Node next;
+        Node(String val) { this.val = val; }
+    }
+
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int l = in.nextInt();
+        String x = in.next(), y = in.next();
+        Node dummy = new Node("");                                      // a dummy before the head makes the head case simple
+        Node tail = dummy;
+        for (int i = 0; i < l; i++) { tail.next = new Node(in.next()); tail = tail.next; }
+
+        Node prevX = null, curX = null, prevY = null, curY = null;
+        for (Node p = dummy; p.next != null; p = p.next) {
+            if (p.next.val.equals(x)) { prevX = p; curX = p.next; }
+            if (p.next.val.equals(y)) { prevY = p; curY = p.next; }
+        }
+        if (!x.equals(y) && curX != null && curY != null) {
+            prevX.next = curY;                                          // fix the links in front of both nodes
+            prevY.next = curX;
+            Node tmp = curX.next;                                       // and swap what comes after them
+            curX.next = curY.next;
+            curY.next = tmp;
+        }
+        StringBuilder out = new StringBuilder();
+        for (Node p = dummy.next; p != null; p = p.next) out.append(p == dummy.next ? "" : " ").append(p.val);
+        System.out.println(out);
+    }
+}
+### pdf-ll-odd-even
+import java.util.*;
+
+public class Main {
+    static class Node {
+        int val;
+        Node next;
+        Node(int val) { this.val = val; }
+    }
+
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int n = in.nextInt();
+        Node evenHead = new Node(0), oddHead = new Node(0);             // dummies for the two chains
+        Node evenTail = evenHead, oddTail = oddHead;
+        for (int i = 0; i < n; i++) {
+            Node node = new Node(in.nextInt());
+            if (node.val % 2 == 0) { evenTail.next = node; evenTail = node; }
+            else { oddTail.next = node; oddTail = node; }
+        }
+        oddTail.next = null;
+        evenTail.next = oddHead.next;                                   // evens first, then odds
+        StringBuilder out = new StringBuilder();
+        for (Node p = evenHead.next; p != null; p = p.next) out.append(p == evenHead.next ? "" : " ").append(p.val);
+        System.out.println(out);
+    }
+}
+### pdf-ll-merge-k-sorted
+import java.util.*;
+
+public class Main {
+    static class Node {
+        int val;
+        Node next;
+        Node(int val) { this.val = val; }
+    }
+
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int k = in.nextInt();
+        PriorityQueue<Node> heap = new PriorityQueue<>((p, q) -> Integer.compare(p.val, q.val));
+        for (int i = 0; i < k; i++) {
+            int n = in.nextInt();
+            Node head = null, tail = null;
+            for (int j = 0; j < n; j++) {
+                Node node = new Node(in.nextInt());
+                if (tail == null) head = node; else tail.next = node;
+                tail = node;
+            }
+            if (head != null) heap.add(head);                           // the front of every list
+        }
+        StringBuilder out = new StringBuilder();
+        while (!heap.isEmpty()) {
+            Node smallest = heap.poll();
+            out.append(out.length() > 0 ? " " : "").append(smallest.val);
+            if (smallest.next != null) heap.add(smallest.next);         // then offer its successor
+        }
+        System.out.println(out);
+    }
+}
+### pdf-st-simplify-path
+import java.io.*;
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) throws IOException {
+        String p = new BufferedReader(new InputStreamReader(System.in)).readLine().trim();
+        Deque<String> stack = new ArrayDeque<>();
+        for (String part : p.split("/")) {
+            if (part.equals("..")) {
+                if (!stack.isEmpty()) stack.pollLast();                 // go up one folder
+            } else if (!part.isEmpty() && !part.equals(".")) {
+                stack.addLast(part);                                    // go into a folder
+            }
+        }
+        System.out.println("/" + String.join("/", stack));
+    }
+}
+### pdf-st-decode-string
+import java.io.*;
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) throws IOException {
+        String s = new BufferedReader(new InputStreamReader(System.in)).readLine().trim();
+        Deque<StringBuilder> texts = new ArrayDeque<>();
+        Deque<Integer> counts = new ArrayDeque<>();
+        StringBuilder cur = new StringBuilder();
+        int num = 0;
+        for (char ch : s.toCharArray()) {
+            if (Character.isDigit(ch)) {
+                num = num * 10 + (ch - '0');
+            } else if (ch == '[') {
+                texts.push(cur);                                        // save what we have and the repeat count
+                counts.push(num);
+                cur = new StringBuilder();
+                num = 0;
+            } else if (ch == ']') {
+                StringBuilder prev = texts.pop();
+                int k = counts.pop();
+                for (int i = 0; i < k; i++) prev.append(cur);           // repeat the inside, glue it to the saved text
+                cur = prev;
+            } else {
+                cur.append(ch);
+            }
+        }
+        System.out.println(cur);
+    }
+}
+### pdf-st-trapping-rain-water
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int n = in.nextInt();
+        int[] h = new int[n];
+        for (int i = 0; i < n; i++) h[i] = in.nextInt();
+        Deque<Integer> stack = new ArrayDeque<>();                      // indices of bars with falling heights
+        long water = 0;
+        for (int i = 0; i < n; i++) {
+            while (!stack.isEmpty() && h[stack.peek()] < h[i]) {
+                int bottom = stack.pop();                               // the floor of a pit
+                if (stack.isEmpty()) break;
+                int left = stack.peek();                                // the left wall
+                water += (long) (Math.min(h[left], h[i]) - h[bottom]) * (i - left - 1);
+            }
+            stack.push(i);
+        }
+        System.out.println(water);
+    }
+}
+### pdf-q-binary-numbers
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int n = in.nextInt();
+        Queue<String> q = new ArrayDeque<>();
+        q.add("1");
+        StringBuilder out = new StringBuilder();
+        for (int i = 0; i < n; i++) {
+            String s = q.poll();
+            out.append(i > 0 ? " " : "").append(s);
+            q.add(s + "0");                                             // the next two numbers in order
+            q.add(s + "1");
+        }
+        System.out.println(out);
+    }
+}
+### pdf-q-job-sequencing
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int n = in.nextInt();
+        String[] id = new String[n];
+        int[] deadline = new int[n];
+        long[] profit = new long[n];
+        Integer[] order = new Integer[n];
+        for (int i = 0; i < n; i++) {
+            id[i] = in.next();
+            deadline[i] = in.nextInt();
+            profit[i] = in.nextLong();
+            order[i] = i;
+        }
+        Arrays.sort(order, (x, y) -> Long.compare(profit[y], profit[x]));   // biggest profit first
+        boolean[] taken = new boolean[n + 1];                               // time slots 1..n
+        List<String> chosen = new ArrayList<>();
+        long total = 0;
+        for (int i : order) {
+            for (int t = Math.min(deadline[i], n); t >= 1; t--) {          // the latest free slot before the deadline
+                if (!taken[t]) {
+                    taken[t] = true;
+                    chosen.add(id[i]);
+                    total += profit[i];
+                    break;
+                }
+            }
+        }
+        Collections.sort(chosen);
+        System.out.println(String.join(" ", chosen));
+        System.out.println(total);
+    }
+}
+### pdf-q-reverse-first-k
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int n = in.nextInt(), k = in.nextInt();
+        Queue<String> q = new ArrayDeque<>();
+        for (int i = 0; i < n; i++) q.add(in.next());
+        Deque<String> stack = new ArrayDeque<>();
+        for (int i = 0; i < k; i++) stack.push(q.poll());               // a stack reverses the first K
+        while (!stack.isEmpty()) q.add(stack.pop());
+        for (int i = 0; i < n - k; i++) q.add(q.poll());                // move the others behind them
+        System.out.println(String.join(" ", q));
+    }
+}
+### pdf-gr-balanced-partitions
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        String s = in.next();
+        int balance = 0, pieces = 0;
+        for (char ch : s.toCharArray()) {
+            balance += ch == 'L' ? 1 : -1;
+            if (balance == 0) pieces++;                                 // balanced so far: cut here
+        }
+        System.out.println(pieces);
+    }
+}
+### pdf-gr-kth-largest-odd
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        long l = in.nextLong(), r = in.nextLong(), k = in.nextLong();
+        long top = (r % 2 != 0) ? r : r - 1;                            // the largest odd number in the range
+        long ans = top - 2 * (k - 1);                                   // each next odd number is 2 less
+        System.out.println(ans >= l ? ans : 0);
+    }
+}
+### pdf-gr-smallest-string-sum
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int n = in.nextInt();
+        long k = in.nextLong();
+        char[] res = new char[n];
+        for (int i = n - 1; i >= 0; i--) {                              // fill from the back: big letters go last
+            long v = Math.min(26, k - i);                               // leave at least 1 for each earlier position
+            res[i] = (char) ('a' + v - 1);
+            k -= v;
+        }
+        System.out.println(new String(res));
+    }
+}
+### pdf-gr-stock-one-transaction
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int n = in.nextInt();
+        long low = Long.MAX_VALUE, best = 0;
+        for (int i = 0; i < n; i++) {
+            long price = in.nextLong();
+            low = Math.min(low, price);                                 // cheapest day so far
+            best = Math.max(best, price - low);                         // sell today
+        }
+        System.out.println(best);
+    }
+}
+### pdf-gr-split-array-k
+import java.util.*;
+
+public class Main {
+    static int n, k;
+    static long[] a;
+
+    static int parts(long limit) {
+        int count = 1;
+        long cur = 0;
+        for (long x : a) {
+            if (cur + x > limit) { count++; cur = 0; }                  // start a new part
+            cur += x;
+        }
+        return count;
+    }
+
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        n = in.nextInt();
+        k = in.nextInt();
+        a = new long[n];
+        long lo = 0, hi = 0;
+        for (int i = 0; i < n; i++) { a[i] = in.nextLong(); lo = Math.max(lo, a[i]); hi += a[i]; }
+        while (lo < hi) {                                               // binary search on the answer
+            long mid = (lo + hi) / 2;
+            if (parts(mid) <= k) hi = mid;                              // mid is big enough: try smaller
+            else lo = mid + 1;
+        }
+        System.out.println(lo);
+    }
+}
+### pdf-hp-kth-largest-stream
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int n = in.nextInt(), k = in.nextInt();
+        PriorityQueue<Long> heap = new PriorityQueue<>();               // min-heap holding the K biggest so far
+        StringBuilder out = new StringBuilder();
+        for (int i = 0; i < n; i++) {
+            heap.add(in.nextLong());
+            if (heap.size() > k) heap.poll();
+            out.append(i > 0 ? " " : "").append(heap.size() == k ? heap.peek() : -1);
+        }
+        System.out.println(out);
+    }
+}
+### pdf-hp-fill-slots
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int n = in.nextInt(), k = in.nextInt();
+        int[] p = new int[k];
+        for (int i = 0; i < k; i++) p[i] = in.nextInt();
+        Arrays.sort(p);
+        int best = Math.max(p[0] - 1, n - p[k - 1]);                    // the two ends
+        for (int i = 0; i + 1 < k; i++) best = Math.max(best, (p[i + 1] - p[i]) / 2);   // gaps in the middle
+        System.out.println(best);
+    }
+}
+### pdf-hp-min-effort-path
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int r = in.nextInt(), c = in.nextInt();
+        int[][] g = new int[r][c];
+        for (int i = 0; i < r; i++)
+            for (int j = 0; j < c; j++) g[i][j] = in.nextInt();
+        long[][] dist = new long[r][c];
+        for (long[] row : dist) Arrays.fill(row, Long.MAX_VALUE);
+        dist[0][0] = g[0][0];
+        PriorityQueue<long[]> heap = new PriorityQueue<>((p, q) -> Long.compare(p[0], q[0]));   // {cost, row, col}
+        heap.add(new long[]{g[0][0], 0, 0});
+        int[] di = {1, -1, 0, 0}, dj = {0, 0, 1, -1};
+        while (!heap.isEmpty()) {
+            long[] top = heap.poll();
+            long d = top[0];
+            int i = (int) top[1], j = (int) top[2];
+            if (d > dist[i][j]) continue;
+            for (int x = 0; x < 4; x++) {
+                int ni = i + di[x], nj = j + dj[x];
+                if (ni >= 0 && ni < r && nj >= 0 && nj < c && d + g[ni][nj] < dist[ni][nj]) {
+                    dist[ni][nj] = d + g[ni][nj];
+                    heap.add(new long[]{dist[ni][nj], ni, nj});
+                }
+            }
+        }
+        System.out.println(dist[r - 1][c - 1]);
+    }
+}
+### pdf-hp-halve-array-sum
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int n = in.nextInt();
+        PriorityQueue<Double> heap = new PriorityQueue<>(Collections.reverseOrder());   // max-heap
+        double total = 0;
+        for (int i = 0; i < n; i++) {
+            double x = in.nextInt();
+            heap.add(x);
+            total += x;
+        }
+        double target = total / 2;
+        int ops = 0;
+        while (total > target) {
+            double x = heap.poll();                                     // halve the biggest number
+            total -= x / 2;
+            heap.add(x / 2);
+            ops++;
+        }
+        System.out.println(ops);
+    }
+}

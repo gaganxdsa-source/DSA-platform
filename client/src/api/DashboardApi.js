@@ -8,8 +8,4 @@ export class DashboardApi extends BaseApi {
   get() {
     return this.http.get(this.path());
   }
-
-  exam() {
-    return this.http.get(this.path('/exam'));
-  }
 }

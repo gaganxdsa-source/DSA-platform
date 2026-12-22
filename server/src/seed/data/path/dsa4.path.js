@@ -251,7 +251,7 @@ Because of that, searching works like binary search: compare with the node, then
     blocks: [
       { type: 'idea', title: 'Why balance?', text: `A BST built from sorted input is just a chain, and every search takes O(N). A balanced tree keeps the height at about log N, so everything is fast.
 
-AVL trees and Red-Black trees fix the balance automatically with rotations. For the exam you mainly need to know WHAT they guarantee (height O(log N)), not the full rotation code.` },
+AVL trees and Red-Black trees fix the balance automatically with rotations. In practice you mainly need to know WHAT they guarantee (height O(log N)), not the full rotation code.` },
       { type: 'recipe', title: 'Sorted array to balanced BST', text: `Take the MIDDLE element as the root. The left half becomes the left subtree, the right half becomes the right subtree (recursively). To balance an existing BST: do an inorder traversal to get the sorted list, then build from it.` },
     ],
     mistakes: ['Picking the first element as root when building from sorted data.'],
@@ -447,7 +447,7 @@ def union(a, b):
     order: 5,
     level: 'Advanced',
     title: 'Extra: SCC, bridges and articulation points',
-    goal: 'Know what these three advanced algorithms find (they are rare in the exam).',
+    goal: 'Know what these three advanced algorithms find (they are rare in practice).',
     blocks: [
       { type: 'idea', title: 'What they do', text: `- Strongly connected components (Kosaraju): groups of nodes in a directed graph where every node can reach every other.
 - Bridge (Tarjan): an edge whose removal splits the graph.
@@ -455,7 +455,7 @@ def union(a, b):
 
 All three run in O(N + M) using DFS. Watch these only after you are comfortable with everything above.` },
     ],
-    mistakes: ['Spending exam prep time here before mastering BFS, DFS, Dijkstra and DSU.'],
+    mistakes: ['Spending your study time here before mastering BFS, DFS, Dijkstra and DSU.'],
     watch: watch('Graphs Supplemental', ["Strongly Connected Components (Kosaraju's Algorithm)", "Bridge in Graph (Tarjan's Algorithm)", "Articulation Point (Tarjan's Algorithm)"]),
     challenges: [],
   },

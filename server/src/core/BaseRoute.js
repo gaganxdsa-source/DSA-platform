@@ -23,4 +23,8 @@ export class BaseRoute {
   put(path, method) {
     this.router.put(path, this.controller.handle(method));
   }
+
+  delete(path, method) {
+    this.router.delete(path, this.controller.handle(method));
+  }
 }

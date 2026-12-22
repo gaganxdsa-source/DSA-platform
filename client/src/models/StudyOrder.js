@@ -4,11 +4,11 @@
  */
 const PHASES = [
   { name: 'Phase 1: Foundations', hint: 'Judge code speed, think in bits, and know the language.', topics: ['time', 'bits', 'oops'] },
-  { name: 'Phase 2: Arrays, strings and sorting', hint: 'The data in almost every exam question.', topics: ['arrays2d', 'arraylist', 'strings', 'sorting'] },
+  { name: 'Phase 2: Arrays, strings and sorting', hint: 'The data in almost every coding question.', topics: ['arrays2d', 'arraylist', 'strings', 'sorting'] },
   { name: 'Phase 3: Linked structures', hint: 'Pointers, then the structures built on them.', topics: ['linkedlist', 'stack', 'queue'] },
   { name: 'Phase 4: Recursion and backtracking', hint: 'Learn to trust the call stack, then try every choice.', topics: ['recursion', 'backtracking'] },
   { name: 'Phase 5: Trees and heaps', hint: 'Recursion applied to hierarchies.', topics: ['trees', 'heap'] },
-  { name: 'Phase 6: Exam-level problem solving', hint: 'The hardest topics, once everything above feels easy.', topics: ['greedy', 'dp', 'graphs', 'advanced'] },
+  { name: 'Phase 6: Advanced problem solving', hint: 'The hardest topics, once everything above feels easy.', topics: ['greedy', 'dp', 'graphs', 'advanced'] },
 ];
 
 export class StudyOrder {

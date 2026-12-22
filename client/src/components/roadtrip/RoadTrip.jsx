@@ -317,7 +317,7 @@ export class RoadTrip extends Component {
     return (
       <div className="rt-finished rt-pop">
         <h2>Topic complete</h2>
-        <p>Every section is done. Tap any stop to revise it before the exam.</p>
+        <p>Every section is done. Tap any stop to revise it any time.</p>
         <Link className="btn btn-primary" to="/dsa">DSA Topics</Link>
       </div>
     );

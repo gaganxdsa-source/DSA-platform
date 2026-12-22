@@ -7,6 +7,11 @@ import { linkedListChallenges } from './linkedlist.challenges.js';
 import { textSortChallenges } from './textsort.challenges.js';
 import { oopGreedyChallenges } from './oopgreedy.challenges.js';
 import { structureChallenges } from './structures.challenges.js';
+import { pdfQuestionChallenges } from './pdfquestions.challenges.js';
+import { pdfBacktrackingChallenges, pdfDpChallenges } from './pdfquestions2.challenges.js';
+import { pdfBasicsChallenges } from './pdfquestions3.challenges.js';
+import { pdfStructureChallenges } from './pdfquestions4.challenges.js';
+import { pdfTreeGraphChallenges } from './pdfquestions5.challenges.js';
 
 /** Every runnable (stdin/stdout) problem, in learning order. */
 export const challenges = [...recursionChallenges, ...backtrackingChallenges, ...dpChallenges];
@@ -19,4 +24,10 @@ export const dsaChallenges = [
   ...textSortChallenges,
   ...oopGreedyChallenges,
   ...structureChallenges,
+  ...pdfQuestionChallenges,
+  ...pdfBacktrackingChallenges,
+  ...pdfDpChallenges,
+  ...pdfBasicsChallenges,
+  ...pdfStructureChallenges,
+  ...pdfTreeGraphChallenges,
 ];

@@ -1,6 +1,8 @@
 import { Component } from 'react';
 import { NavLink } from 'react-router-dom';
+import { bookmarkService } from '../../services/BookmarkService.js';
 import { AppIcon } from '../common/AppIcon.jsx';
+import { AppBrand } from '../../models/AppBrand.js';
 
 const LEARN_LINKS = [
   { to: '/', label: 'Dashboard', icon: 'home', end: true },
@@ -10,7 +12,6 @@ const LEARN_LINKS = [
 ];
 
 const TOOL_LINKS = [
-  { to: '/plan', label: '5-Day Plan', icon: 'plan' },
   { to: '/problems', label: 'Coding Practice', icon: 'practice' },
   { to: '/mock', label: 'Mock Test', icon: 'mock' },
   { to: '/notes', label: 'Revision Notes', icon: 'notes' },
@@ -21,6 +22,14 @@ const TOOL_LINKS = [
 
 /** Left navigation. It can be hidden with the arrow button; the layout remembers the choice. */
 export class Sidebar extends Component {
+  componentDidMount() {
+    this.unsubscribe = bookmarkService.subscribe(() => this.forceUpdate());
+  }
+
+  componentWillUnmount() {
+    this.unsubscribe?.();
+  }
+
   linkClass = (link) => ({ isActive }) => {
     const alsoActive = link.matches?.some((prefix) => window.location.pathname.startsWith(prefix));
     return isActive || alsoActive ? 'nav-link active' : 'nav-link';
@@ -35,14 +44,38 @@ export class Sidebar extends Component {
     </li>
   );
 
+  renderBookmarks() {
+    const count = bookmarkService.items.length;
+    return (
+      <>
+        <p className="sidebar-heading">Saved</p>
+        <ul>
+          <li>
+            <NavLink to="/bookmarks" className="nav-link">
+              <AppIcon name="bookmarked" className="nav-icon bm-star" />
+              <span>Bookmarks</span>
+              {count > 0 && <span className="bm-count">{count}</span>}
+            </NavLink>
+          </li>
+          <li>
+            <NavLink to="/screenshots" className="nav-link">
+              <AppIcon name="camera" className="nav-icon" />
+              <span>Screenshots</span>
+            </NavLink>
+          </li>
+        </ul>
+      </>
+    );
+  }
+
   render() {
     return (
       <nav className="sidebar" aria-label="Main" aria-hidden={this.props.hidden}>
         <div className="brand">
-          <span className="brand-mark">IP</span>
+          <span className="brand-mark">{AppBrand.initials}</span>
           <div>
-            <strong>Infosys Prep Hub</strong>
-            <small>SP / DSE sprint</small>
+            <strong>{AppBrand.name}</strong>
+            <small>{AppBrand.tagline}</small>
           </div>
           <button type="button" className="sidebar-toggle" onClick={this.props.onToggle} aria-label="Hide the sidebar" title="Hide the sidebar">
             <AppIcon name="back" />
@@ -51,8 +84,9 @@ export class Sidebar extends Component {
         <div className="sidebar-scroll">
           <p className="sidebar-heading">Learn</p>
           <ul>{LEARN_LINKS.map(this.renderLink)}</ul>
-          <p className="sidebar-heading">Exam tools</p>
+          <p className="sidebar-heading">Tools</p>
           <ul>{TOOL_LINKS.map(this.renderLink)}</ul>
+          {this.renderBookmarks()}
         </div>
         {this.props.children}
       </nav>

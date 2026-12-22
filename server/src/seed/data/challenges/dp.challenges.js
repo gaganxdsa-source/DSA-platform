@@ -183,7 +183,7 @@ print(dp[R - 1][C - 1])
 - Otherwise: dp[r][c] = dp[r-1][c] + dp[r][c-1]
 - Start cell: 1 way, unless it is blocked.
 
-"mod 1000000007" means after each addition keep only the remainder, because the real answer can be gigantic. Most exam problems ask for this.`,
+"mod 1000000007" means after each addition keep only the remainder, because the real answer can be gigantic. Many problems ask for this.`,
     hints: ['Handle the first row and column carefully: once blocked, the rest of the row is unreachable.', 'Take % 1000000007 after every addition.'],
     approach: 'dp[0][0] = 1 if open. For each open cell add the top and left values (mod 1e9+7). Blocked cells stay 0.',
     time: 'O(R * C)',
@@ -687,7 +687,7 @@ print(dp[n][m])
 
 Why? A palindrome reads the same in both directions, so it must appear in S and in reverse(S) in the same order.
 
-So: reverse the string, then run the exact LCS table you already know. You reuse a solved problem. That is a very exam-friendly skill.`,
+So: reverse the string, then run the exact LCS table you already know. You reuse a solved problem. That is a very interview-friendly skill.`,
     hints: ['Reverse the string.', 'Run LCS on the string and its reverse.'],
     approach: 'LPS(S) = LCS(S, reverse(S)).',
     time: 'O(n^2)',

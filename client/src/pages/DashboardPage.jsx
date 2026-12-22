@@ -5,14 +5,13 @@ import { PageHeader } from '../components/common/PageHeader.jsx';
 import { Card } from '../components/common/Card.jsx';
 import { StatTile } from '../components/common/StatTile.jsx';
 import { ProgressBar } from '../components/common/ProgressBar.jsx';
-import { ExamCountdown } from '../components/layout/ExamCountdown.jsx';
-import { PlanTaskRow } from '../components/plan/PlanTaskRow.jsx';
 import { WeakTopicsCard } from '../components/dashboard/WeakTopicsCard.jsx';
 import { CodingProgressCard } from '../components/dashboard/CodingProgressCard.jsx';
 import { MockHistoryCard } from '../components/dashboard/MockHistoryCard.jsx';
 import { PhaseOverview } from '../components/dashboard/PhaseOverview.jsx';
 import { TopicCatalog } from '../models/TopicCatalog.js';
 import { Formatter } from '../models/Formatter.js';
+import { sessionService } from '../services/SessionService.js';
 
 export class DashboardPage extends BasePage {
   async load() {
@@ -20,52 +19,38 @@ export class DashboardPage extends BasePage {
     this.setState({ data, catalog, tracks });
   }
 
-  toggleTask = async (task) => {
-    await this.perform(async () => {
-      await api.plan.setTask(task.key, !task.done);
-      await this.refreshQuietly();
-    });
-  };
-
-  async refreshQuietly() {
-    const data = await api.dashboard.get();
-    if (this.mounted) this.setState({ data });
-  }
-
   renderContent() {
     const { data, catalog } = this.state;
-    const { exam, plan, problems, quiz, flashcards, lessons, mocks, path } = data;
-    const today = plan.today;
+    const { problems, quiz, flashcards, lessons, mocks, path } = data;
+    const name = sessionService.user?.name?.split(' ')[0];
 
     return (
       <>
-        <PageHeader back={false} title="Let's crack Infosys!" subtitle="Specialist Programmer / Digital Specialist Engineer assessment" />
+        <PageHeader back={false} title={name ? `Welcome back, ${name}!` : 'Welcome back!'} subtitle="Learn engineering concepts one small step at a time." />
         {this.renderNotice()}
 
         <section className="hero">
           <div>
-            <p className="hero-kicker">Reporting time: {Formatter.dateTime(exam.examDate)}</p>
+            <p className="hero-kicker">Keep your momentum</p>
             <h2>
-              {exam.daysRemaining} day{exam.daysRemaining === 1 ? '' : 's'} to go
+              {path.done} of {path.total} steps done
             </h2>
             <p className="muted-on-dark">
-              Every problem you solve today is one less surprise on exam day. Small wins add up: finish one task, then pick the next.
-              Remember: a working brute force beats a perfect idea.
+              Learn a concept, watch the short lecture, then solve a problem on it. Small wins add up: finish one step, then pick the next.
+              A working brute force beats a perfect idea you never wrote down.
             </p>
             <div className="hero-actions">
-              <Link className="btn btn-primary" to="/plan">
-                Open today's plan
+              <Link className="btn btn-primary" to="/path">
+                Continue learning
               </Link>
               <Link className="btn btn-light" to="/mock">
-                Take a mock
+                Take a mock test
               </Link>
             </div>
           </div>
-          <ExamCountdown examDate={exam.examDate} variant="hero" />
         </section>
 
         <div className="stat-grid">
-          <StatTile label="Plan tasks done" value={`${plan.done}/${plan.total}`} tone="primary" />
           <StatTile label="Problems solved" value={`${problems.solved}/${problems.total}`} tone="success" />
           <StatTile
             label="MCQ accuracy"
@@ -80,7 +65,7 @@ export class DashboardPage extends BasePage {
         <Card
           className="card-highlight"
           title="Master Path: Recursion, Backtracking, DP"
-          subtitle="Step by step from the basics. Short videos, simple explanations and Infosys-style coding practice."
+          subtitle="Step by step from the basics. Short videos, simple explanations and coding practice with hidden tests."
           actions={
             <Link className="btn btn-primary" to="/path">
               Open the path
@@ -92,31 +77,7 @@ export class DashboardPage extends BasePage {
 
         <PhaseOverview tracks={this.state.tracks} />
 
-        <div className="two-col">
-          <Card
-            title={today ? `Today: ${today.label}` : 'Plan'}
-            subtitle={today?.theme}
-            actions={
-              <Link className="btn btn-small" to="/plan">
-                Full plan
-              </Link>
-            }
-          >
-            {today ? (
-              <>
-                <ProgressBar value={today.doneCount} max={today.tasks.length} tone="success" />
-                <ul className="task-list">
-                  {today.tasks.map((task) => (
-                    <PlanTaskRow key={task.key} task={task} onToggle={this.toggleTask} compact />
-                  ))}
-                </ul>
-              </>
-            ) : (
-              <p className="muted">No plan found.</p>
-            )}
-          </Card>
-          <WeakTopicsCard topics={quiz.weakTopics} />
-        </div>
+        <WeakTopicsCard topics={quiz.weakTopics} />
 
         <div className="two-col">
           <CodingProgressCard problems={problems} topicTitle={(slug) => catalog.titleOf(slug)} />
@@ -134,8 +95,8 @@ export class DashboardPage extends BasePage {
             <Link className="btn" to="/problems?status=todo">
               Pick an unsolved problem
             </Link>
-            <Link className="btn" to="/notes/exam-strategy">
-              Exam-day strategy
+            <Link className="btn" to="/notes/problem-solving-strategy">
+              Problem-solving strategy
             </Link>
           </div>
         </Card>

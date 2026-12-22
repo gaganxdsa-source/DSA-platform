@@ -2,7 +2,7 @@ import { NotFoundError } from '../errors/NotFoundError.js';
 import { ValidationError } from '../errors/ValidationError.js';
 import { OutputComparer } from './OutputComparer.js';
 
-/** Runs student code against a problem's sample and hidden tests, like the real exam platform. */
+/** Runs student code against a problem's sample and hidden tests, like an online judge. */
 export class JudgeService {
   constructor(problemRepository, codeRunner, progressService) {
     this.problemRepository = problemRepository;

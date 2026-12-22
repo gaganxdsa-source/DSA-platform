@@ -6,6 +6,12 @@ import { Card } from '../components/common/Card.jsx';
 import { Badge } from '../components/common/Badge.jsx';
 import { WatchList } from '../components/path/WatchList.jsx';
 import { ChallengeList } from '../components/path/ChallengeList.jsx';
+import { PdfCoding } from '../components/code/PdfCoding.jsx';
+import { PdfSolutions } from '../components/code/PdfSolutions.jsx';
+import { PdfQuestions } from '../models/PdfQuestions.js';
+import { AppIcon } from '../components/common/AppIcon.jsx';
+import { bookmarkService } from '../services/BookmarkService.js';
+import { notifications } from '../services/NotificationService.js'
 import { StepLinks } from '../models/StepLinks.js';
 import { navigationService } from '../services/NavigationService.js';
 
@@ -57,6 +63,9 @@ export class SectionPage extends BasePage {
     const next = track.sections[index + 1];
     const item = section.lessonKey ? { lessonKey: section.lessonKey, title: section.title, focus: section.focus, kind: section.kind, done: this.lessonDone(section) } : null;
 
+    const quiz = item && item.kind === 'pdf' ? PdfQuestions.for(section.title) : null;
+    const solutions = item && item.kind === 'pdf' ? PdfQuestions.forSolutions(section.title) : null;
+
     return (
       <>
         <PageHeader
@@ -69,16 +78,27 @@ export class SectionPage extends BasePage {
               {section.done && <Badge tone="success">Completed</Badge>}
             </span>
           }
-          actions={<Link className="btn" to={back}>Back to the road</Link>}
+          actions={
+            <>
+              {this.renderBookmark(track, section)}
+              <Link className="btn" to={back}>Back to the road</Link>
+            </>
+          }
         />
         {this.renderNotice()}
-        <p className="muted">{section.focus}</p>
+        <p className="muted">{quiz ? 'Open the PDF, or solve its questions right here by writing the code.' : solutions ? 'Open the PDF, or read the worked solutions right here.' : section.focus}</p>
 
         {item && (
           <Card>
             <WatchList items={[item]} onToggleDone={this.toggleLesson} />
           </Card>
         )}
+
+        {quiz && (
+          <PdfCoding key={section.key} slugs={quiz} onFinished={() => !item.done && this.toggleLesson(item)} />
+        )}
+
+        {solutions && <PdfSolutions key={section.key} slugs={solutions} />}
 
         {section.type === 'question' && (
           <Card title="Your question" subtitle="Write the code, run it, then submit. It ticks itself off when it passes.">
@@ -100,6 +120,41 @@ export class SectionPage extends BasePage {
           <Link className="btn btn-primary" to={back}>{section.done && next ? 'Continue on the road' : 'Back to the road'}</Link>
         </div>
       </>
+    );
+  }
+
+  componentDidMount() {
+    super.componentDidMount?.();
+    this.unsubscribeBookmarks = bookmarkService.subscribe(() => this.forceUpdate());
+  }
+
+  componentWillUnmount() {
+    super.componentWillUnmount?.();
+    this.unsubscribeBookmarks?.();
+  }
+
+  toggleBookmark = async (track, section) => {
+    try {
+      const saved = await bookmarkService.toggle({
+        trackId: track.id,
+        stepSlug: section.stepSlug,
+        sectionKey: section.key,
+        title: section.title,
+        trackTitle: track.title,
+        kind: section.kind,
+      });
+      notifications.success(saved ? 'Bookmarked. Find it in the sidebar.' : 'Bookmark removed.');
+    } catch (error) {
+      notifications.error(error.message);
+    }
+  };
+
+  renderBookmark(track, section) {
+    const on = bookmarkService.has(track.id, section.key);
+    return (
+      <button type="button" className={`btn bookmark-btn ${on ? 'is-on' : ''}`} onClick={() => this.toggleBookmark(track, section)} aria-pressed={on} title={on ? 'Remove this bookmark' : 'Save this section for later'}>
+        <AppIcon name={on ? 'bookmarked' : 'bookmark'} /> {on ? 'Bookmarked' : 'Bookmark'}
+      </button>
     );
   }
 

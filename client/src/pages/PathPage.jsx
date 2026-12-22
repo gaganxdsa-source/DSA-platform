@@ -49,7 +49,7 @@ export class PathPage extends BasePage {
     const next = this.nextStep();
     return (
       <>
-        <PageHeader title="Master Path" subtitle="Recursion, Backtracking and DP, from the very basics to exam level. One small step at a time." />
+        <PageHeader title="Master Path" subtitle="Recursion, Backtracking and DP, from the very basics to advanced level. One small step at a time." />
 
         <Card className="card-highlight">
           <div className="row-between">
@@ -69,7 +69,7 @@ export class PathPage extends BasePage {
           <ol className="how-list">
             <li>Read the short explanation (2 minutes).</li>
             <li>Watch the matching part of your course videos (they play right here, in short parts).</li>
-            <li>Solve the problems. Write code, press Run, then Submit to check against hidden tests, like the real exam.</li>
+            <li>Solve the problems. Write code, press Run, then Submit to check against hidden tests, like an online judge.</li>
             <li>Move on only when the problems turn green.</li>
           </ol>
         </Card>

@@ -1,0 +1,480 @@
+### d-fibonacci-memo
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int n = in.nextInt();
+        long[] f = new long[Math.max(2, n + 1)];
+        f[1] = 1;
+        for (int i = 2; i <= n; i++) f[i] = f[i - 1] + f[i - 2];   // each value is computed once
+        System.out.println(f[n]);
+    }
+}
+### d-climb-stairs
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int n = in.nextInt();
+        long[] dp = new long[Math.max(3, n + 1)];
+        dp[1] = 1;
+        dp[2] = 2;
+        for (int i = 3; i <= n; i++) dp[i] = dp[i - 1] + dp[i - 2];   // last step was 1 or 2
+        System.out.println(dp[n]);
+    }
+}
+### d-house-robber
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int n = in.nextInt();
+        long prev2 = 0, prev1 = 0;
+        for (int i = 0; i < n; i++) {
+            long x = in.nextLong();
+            long best = Math.max(prev1, prev2 + x);   // skip this house, or rob it
+            prev2 = prev1;
+            prev1 = best;
+        }
+        System.out.println(prev1);
+    }
+}
+### d-min-cost-stairs
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int n = in.nextInt();
+        long[] cost = new long[n];
+        for (int i = 0; i < n; i++) cost[i] = in.nextLong();
+        long[] dp = new long[n + 1];
+        for (int i = 2; i <= n; i++)
+            dp[i] = Math.min(dp[i - 1] + cost[i - 1], dp[i - 2] + cost[i - 2]);
+        System.out.println(dp[n]);
+    }
+}
+### d-grid-paths
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int R = in.nextInt(), C = in.nextInt();
+        long[][] dp = new long[R][C];
+        for (long[] row : dp) Arrays.fill(row, 1);
+        for (int r = 1; r < R; r++)
+            for (int c = 1; c < C; c++)
+                dp[r][c] = dp[r - 1][c] + dp[r][c - 1];   // from above + from the left
+        System.out.println(dp[R - 1][C - 1]);
+    }
+}
+### d-grid-obstacles
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        final long M = 1_000_000_007L;
+        int R = in.nextInt(), C = in.nextInt();
+        int[][] g = new int[R][C];
+        for (int r = 0; r < R; r++)
+            for (int c = 0; c < C; c++) g[r][c] = in.nextInt();
+        long[][] dp = new long[R][C];
+        for (int r = 0; r < R; r++) {
+            for (int c = 0; c < C; c++) {
+                if (g[r][c] == 1) continue;                // blocked: 0 ways
+                if (r == 0 && c == 0) { dp[r][c] = 1; continue; }
+                long up = r > 0 ? dp[r - 1][c] : 0;
+                long left = c > 0 ? dp[r][c - 1] : 0;
+                dp[r][c] = (up + left) % M;
+            }
+        }
+        System.out.println(dp[R - 1][C - 1]);
+    }
+}
+### d-min-path-sum
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int R = in.nextInt(), C = in.nextInt();
+        long[][] g = new long[R][C];
+        for (int r = 0; r < R; r++)
+            for (int c = 0; c < C; c++) g[r][c] = in.nextLong();
+        for (int r = 0; r < R; r++) {
+            for (int c = 0; c < C; c++) {
+                if (r == 0 && c == 0) continue;
+                long up = r > 0 ? g[r - 1][c] : Long.MAX_VALUE;
+                long left = c > 0 ? g[r][c - 1] : Long.MAX_VALUE;
+                g[r][c] += Math.min(up, left);             // cheapest way to arrive here
+            }
+        }
+        System.out.println(g[R - 1][C - 1]);
+    }
+}
+### d-tiling
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int n = in.nextInt();
+        long[] dp = new long[Math.max(3, n + 1)];
+        dp[0] = 1;
+        dp[1] = 1;
+        dp[2] = 2;
+        for (int i = 3; i <= n; i++) dp[i] = dp[i - 1] + dp[i - 2];   // one vertical tile, or two horizontal
+        System.out.println(dp[n]);
+    }
+}
+### d-friends-pairing
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        final long M = 1_000_000_007L;
+        int n = in.nextInt();
+        long[] dp = new long[Math.max(3, n + 1)];
+        dp[0] = 1;
+        dp[1] = 1;
+        dp[2] = 2;
+        for (int i = 3; i <= n; i++)
+            dp[i] = (dp[i - 1] + (i - 1) * dp[i - 2]) % M;   // stay single, or pair with one of the other i-1
+        System.out.println(dp[n] % M);
+    }
+}
+### d-binary-strings
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int n = in.nextInt();
+        long zero = 1, one = 1;                  // strings of length 1 that end in 0 / in 1
+        for (int i = 2; i <= n; i++) {
+            long newZero = zero + one;           // a 0 can follow anything
+            long newOne = zero;                  // a 1 can only follow a 0
+            zero = newZero;
+            one = newOne;
+        }
+        System.out.println(zero + one);
+    }
+}
+### d-knapsack
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int n = in.nextInt(), W = in.nextInt();
+        int[] wt = new int[n], val = new int[n];
+        for (int i = 0; i < n; i++) wt[i] = in.nextInt();
+        for (int i = 0; i < n; i++) val[i] = in.nextInt();
+        long[] dp = new long[W + 1];
+        for (int i = 0; i < n; i++)
+            for (int w = W; w >= wt[i]; w--)             // backwards: each item is used at most once
+                dp[w] = Math.max(dp[w], dp[w - wt[i]] + val[i]);
+        System.out.println(dp[W]);
+    }
+}
+### d-subset-sum
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int n = in.nextInt(), T = in.nextInt();
+        boolean[] dp = new boolean[T + 1];
+        dp[0] = true;                                    // the empty set makes 0
+        for (int i = 0; i < n; i++) {
+            int x = in.nextInt();
+            for (int s = T; s >= x; s--)
+                if (dp[s - x]) dp[s] = true;
+        }
+        System.out.println(dp[T] ? "YES" : "NO");
+    }
+}
+### d-coin-min
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int n = in.nextInt(), amount = in.nextInt();
+        int[] coins = new int[n];
+        for (int i = 0; i < n; i++) coins[i] = in.nextInt();
+        int INF = amount + 1;
+        int[] dp = new int[amount + 1];
+        Arrays.fill(dp, INF);
+        dp[0] = 0;
+        for (int a = 1; a <= amount; a++)
+            for (int c : coins)
+                if (c <= a && dp[a - c] + 1 < dp[a]) dp[a] = dp[a - c] + 1;
+        System.out.println(dp[amount] == INF ? -1 : dp[amount]);
+    }
+}
+### d-coin-ways
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        final long M = 1_000_000_007L;
+        int n = in.nextInt(), amount = in.nextInt();
+        int[] coins = new int[n];
+        for (int i = 0; i < n; i++) coins[i] = in.nextInt();
+        long[] ways = new long[amount + 1];
+        ways[0] = 1;
+        for (int c : coins)                              // coins OUTSIDE: counts combinations, not orders
+            for (int a = c; a <= amount; a++)
+                ways[a] = (ways[a] + ways[a - c]) % M;
+        System.out.println(ways[amount]);
+    }
+}
+### d-rod-cutting
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int n = in.nextInt();
+        long[] price = new long[n + 1];
+        for (int i = 1; i <= n; i++) price[i] = in.nextLong();
+        long[] best = new long[n + 1];
+        for (int i = 1; i <= n; i++)
+            for (int j = 1; j <= i; j++)                 // the first piece has length j
+                best[i] = Math.max(best[i], price[j] + best[i - j]);
+        System.out.println(best[n]);
+    }
+}
+### d-lcs
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        String a = in.next(), b = in.next();
+        int n = a.length(), m = b.length();
+        int[][] dp = new int[n + 1][m + 1];
+        for (int i = 1; i <= n; i++) {
+            for (int j = 1; j <= m; j++) {
+                if (a.charAt(i - 1) == b.charAt(j - 1)) dp[i][j] = dp[i - 1][j - 1] + 1;
+                else dp[i][j] = Math.max(dp[i - 1][j], dp[i][j - 1]);
+            }
+        }
+        System.out.println(dp[n][m]);
+    }
+}
+### d-longest-common-substring
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        String a = in.next(), b = in.next();
+        int n = a.length(), m = b.length();
+        int[][] dp = new int[n + 1][m + 1];
+        int best = 0;
+        for (int i = 1; i <= n; i++) {
+            for (int j = 1; j <= m; j++) {
+                if (a.charAt(i - 1) == b.charAt(j - 1)) {
+                    dp[i][j] = dp[i - 1][j - 1] + 1;     // the run continues
+                    best = Math.max(best, dp[i][j]);
+                }                                        // else the run breaks: stays 0
+            }
+        }
+        System.out.println(best);
+    }
+}
+### d-lis
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int n = in.nextInt();
+        int[] a = new int[n];
+        for (int i = 0; i < n; i++) a[i] = in.nextInt();
+        int[] dp = new int[n];
+        Arrays.fill(dp, 1);
+        int best = 1;
+        for (int i = 0; i < n; i++) {
+            for (int j = 0; j < i; j++)
+                if (a[j] < a[i]) dp[i] = Math.max(dp[i], dp[j] + 1);
+            best = Math.max(best, dp[i]);
+        }
+        System.out.println(best);
+    }
+}
+### d-edit-distance
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        String a = in.next(), b = in.next();
+        int n = a.length(), m = b.length();
+        int[][] dp = new int[n + 1][m + 1];
+        for (int i = 0; i <= n; i++) dp[i][0] = i;       // delete everything
+        for (int j = 0; j <= m; j++) dp[0][j] = j;       // insert everything
+        for (int i = 1; i <= n; i++) {
+            for (int j = 1; j <= m; j++) {
+                if (a.charAt(i - 1) == b.charAt(j - 1)) {
+                    dp[i][j] = dp[i - 1][j - 1];
+                } else {
+                    dp[i][j] = 1 + Math.min(dp[i - 1][j - 1],           // replace
+                                   Math.min(dp[i - 1][j], dp[i][j - 1])); // delete, insert
+                }
+            }
+        }
+        System.out.println(dp[n][m]);
+    }
+}
+### d-palindromic-subseq
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        String a = in.next();
+        String b = new StringBuilder(a).reverse().toString();   // LCS of a string and its reverse
+        int n = a.length();
+        int[][] dp = new int[n + 1][n + 1];
+        for (int i = 1; i <= n; i++) {
+            for (int j = 1; j <= n; j++) {
+                if (a.charAt(i - 1) == b.charAt(j - 1)) dp[i][j] = dp[i - 1][j - 1] + 1;
+                else dp[i][j] = Math.max(dp[i - 1][j], dp[i][j - 1]);
+            }
+        }
+        System.out.println(dp[n][n]);
+    }
+}
+### d-word-break
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int n = in.nextInt();
+        Set<String> words = new HashSet<>();
+        for (int i = 0; i < n; i++) words.add(in.next());
+        String s = in.next();
+        boolean[] dp = new boolean[s.length() + 1];
+        dp[0] = true;
+        for (int i = 1; i <= s.length(); i++) {
+            for (int j = 0; j < i; j++) {
+                if (dp[j] && words.contains(s.substring(j, i))) {
+                    dp[i] = true;
+                    break;
+                }
+            }
+        }
+        System.out.println(dp[s.length()] ? "YES" : "NO");
+    }
+}
+### d-wildcard-matching
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        String p = in.next(), t = in.next();
+        int n = p.length(), m = t.length();
+        boolean[][] dp = new boolean[n + 1][m + 1];
+        dp[0][0] = true;
+        for (int i = 1; i <= n; i++) {
+            char pc = p.charAt(i - 1);
+            if (pc == '*') dp[i][0] = dp[i - 1][0];
+            for (int j = 1; j <= m; j++) {
+                if (pc == '*') dp[i][j] = dp[i - 1][j] || dp[i][j - 1];   // match nothing, or one more letter
+                else if (pc == '?' || pc == t.charAt(j - 1)) dp[i][j] = dp[i - 1][j - 1];
+            }
+        }
+        System.out.println(dp[n][m] ? "YES" : "NO");
+    }
+}
+### d-count-bsts
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int n = in.nextInt();
+        long[] dp = new long[n + 1];
+        dp[0] = 1;
+        for (int k = 1; k <= n; k++)
+            for (int i = 1; i <= k; i++)                 // i is the root
+                dp[k] += dp[i - 1] * dp[k - i];          // left subtree x right subtree
+        System.out.println(dp[n]);
+    }
+}
+### d-matrix-chain
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int m = in.nextInt();
+        int n = m + 1;
+        long[] d = new long[n];
+        for (int i = 0; i < n; i++) d[i] = in.nextLong();
+        long[][] dp = new long[n][n];
+        for (int length = 2; length < n; length++) {
+            for (int i = 1; i <= n - length; i++) {
+                int j = i + length - 1;
+                dp[i][j] = Long.MAX_VALUE;
+                for (int k = i; k < j; k++)
+                    dp[i][j] = Math.min(dp[i][j], dp[i][k] + dp[k + 1][j] + d[i - 1] * d[k] * d[j]);
+            }
+        }
+        System.out.println(dp[1][n - 1]);
+    }
+}
+### d-min-partition
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int n = in.nextInt();
+        int[] a = new int[n];
+        int total = 0;
+        for (int i = 0; i < n; i++) { a[i] = in.nextInt(); total += a[i]; }
+        int half = total / 2;
+        boolean[] dp = new boolean[half + 1];
+        dp[0] = true;
+        for (int x : a)
+            for (int s = half; s >= x; s--)
+                if (dp[s - x]) dp[s] = true;
+        int best = 0;
+        for (int s = 0; s <= half; s++) if (dp[s]) best = s;   // biggest sum that fits in one half
+        System.out.println(total - 2 * best);
+    }
+}
+### d-min-jumps
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        int n = in.nextInt();
+        int[] a = new int[n];
+        for (int i = 0; i < n; i++) a[i] = in.nextInt();
+        int INF = 1_000_000_000;
+        int[] dp = new int[n];
+        Arrays.fill(dp, INF);
+        dp[0] = 0;
+        for (int i = 0; i < n; i++) {
+            if (dp[i] == INF) continue;                  // cannot even reach i
+            for (int step = 1; step <= a[i] && i + step < n; step++)
+                dp[i + step] = Math.min(dp[i + step], dp[i] + 1);
+        }
+        System.out.println(dp[n - 1] == INF ? -1 : dp[n - 1]);
+    }
+}

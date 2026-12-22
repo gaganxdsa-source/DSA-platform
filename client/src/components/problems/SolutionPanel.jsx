@@ -4,11 +4,11 @@ import { CodeBlock } from '../common/CodeBlock.jsx';
 
 /** Hidden by default so the student attempts the problem first. */
 export class SolutionPanel extends Component {
-  state = { revealed: false, lang: this.props.problem.solutions.java ? 'java' : 'python' };
+  state = { revealed: Boolean(this.props.startOpen), lang: this.props.problem.solutions.java ? 'java' : 'python' };
 
   componentDidUpdate(previous) {
     if (previous.problem.slug !== this.props.problem.slug) {
-      this.setState({ revealed: false, lang: this.props.problem.solutions.java ? 'java' : 'python' });
+      this.setState({ revealed: Boolean(this.props.startOpen), lang: this.props.problem.solutions.java ? 'java' : 'python' });
     }
   }
 

@@ -11,7 +11,7 @@ export class TopicCard extends Component {
       <Link className="topic-card" to={`/notes/${topic.slug}`}>
         <div className="row-between">
           <strong>{topic.title}</strong>
-          <span className="stars" title={`Exam weight ${topic.priority} of 3`}>
+          <span className="stars" title={`Importance ${topic.priority} of 3`}>
             {stars}
           </span>
         </div>

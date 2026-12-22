@@ -1,6 +1,6 @@
 import { sessionService } from '../services/SessionService.js';
 
-/** Remembers a running mock exam so a page refresh does not lose it. */
+/** Remembers a running mock test so a page refresh does not lose it. */
 export class MockSessionStore {
   static KEY = 'infosys-prep.active-mock';
 
