@@ -34,6 +34,16 @@ export class SectionPage extends BasePage {
     });
   };
 
+  /** The Next button after a lecture: make sure this one is ticked (which unlocks the next section), then open the next section. */
+  goNext = async (item, track, next) => {
+    try {
+      if (!item.done) await api.lessons.set(item.lessonKey, true);
+      navigationService.navigate(`/topics/${track.id}/${next.stepSlug}/${encodeURIComponent(next.key)}`);
+    } catch (error) {
+      notifications.error(error.message);
+    }
+  };
+
   markStep = async (section) => {
     await this.perform(async () => {
       await api.path.setStepDone(section.stepSlug, true);
@@ -90,7 +100,7 @@ export class SectionPage extends BasePage {
 
         {item && (
           <Card>
-            <WatchList items={[item]} onToggleDone={this.toggleLesson} />
+            <WatchList items={[item]} onToggleDone={this.toggleLesson} onNext={next ? () => this.goNext(item, track, next) : undefined} nextLabel={next ? `Next: ${next.title}` : undefined} />
           </Card>
         )}
 

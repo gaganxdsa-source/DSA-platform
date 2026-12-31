@@ -67,6 +67,41 @@ export class AppConfig {
     return this.env.COURSE_DIR || path.join(this.env.HOME || '', 'DSA');
   }
 
+  /** The System Design videos sit next to the DSA folder in Google Drive. */
+  get systemDesignDir() {
+    return this.env.SYSTEM_DESIGN_DIR || path.join(path.dirname(this.courseDir), 'System Design');
+  }
+
+  /** The Full Stack videos also sit next to the DSA folder in Google Drive. */
+  get fullStackDir() {
+    return this.env.FULL_STACK_DIR || path.join(path.dirname(this.courseDir), 'Full Stack');
+  }
+
+  /** The Linux videos also sit next to the DSA folder in Google Drive. */
+  get linuxDir() {
+    return this.env.LINUX_DIR || path.join(path.dirname(this.courseDir), 'Linux');
+  }
+
+  /** The DBMS and SQL videos also sit next to the DSA folder in Google Drive. */
+  get sqlDir() {
+    return this.env.SQL_DIR || path.join(path.dirname(this.courseDir), 'DBMS and SQL');
+  }
+
+  /** The AI at Work videos also sit next to the DSA folder in Google Drive. */
+  get aiWorkDir() {
+    return this.env.AI_WORK_DIR || path.join(path.dirname(this.courseDir), 'AI at Work');
+  }
+
+  /** The AWS videos also sit next to the DSA folder in Google Drive. */
+  get awsDir() {
+    return this.env.AWS_COURSE_DIR || path.join(path.dirname(this.courseDir), 'AWS');
+  }
+
+  /** The Ticket to Merge (On the Job) videos also sit next to the DSA folder in Google Drive. */
+  get ticketDir() {
+    return this.env.TICKET_DIR || path.join(path.dirname(this.courseDir), 'Ticket to Merge');
+  }
+
   /** Where single videos pulled out of the DP zips are kept. */
   get mediaCacheDir() {
     return path.resolve(currentDir, '../../.media-cache');

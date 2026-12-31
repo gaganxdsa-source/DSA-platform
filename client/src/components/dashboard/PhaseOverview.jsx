@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { Card } from '../common/Card.jsx';
 import { ProgressBar } from '../common/ProgressBar.jsx';
 import { AppIcon } from '../common/AppIcon.jsx';
-import { StudyOrder } from '../../models/StudyOrder.js';
+import { StudyOrder, Courses } from '../../models/StudyOrder.js';
 
 /** How far you are in each study phase, with a mini bar for every topic inside it. */
 export class PhaseOverview extends Component {
@@ -35,7 +35,7 @@ export class PhaseOverview extends Component {
   }
 
   render() {
-    const phases = StudyOrder.phases(this.props.tracks);
+    const phases = StudyOrder.phases(Courses.dsa(this.props.tracks));
     const all = phases.flatMap((phase) => phase.tracks.map(({ track }) => PhaseOverview.count(track)));
     const done = all.reduce((sum, item) => sum + item.done, 0);
     const total = all.reduce((sum, item) => sum + item.total, 0);

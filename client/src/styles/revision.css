@@ -28,3 +28,8 @@
 .rv-overlay { position: fixed; inset: 0; z-index: 60; background: rgba(35, 26, 61, 0.72); display: flex; align-items: center; justify-content: center; padding: 1.5rem; }
 .rv-modal { width: min(960px, 100%); max-height: 100%; overflow: auto; background: var(--surface); border: 3px solid var(--border); border-radius: 18px; box-shadow: 6px 6px 0 var(--border); padding: 1rem; }
 .rv-modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.7rem; gap: 1rem; }
+
+/* Watched line along the bottom of a video tile */
+.rv-poster { position: relative; overflow: hidden; }
+.rv-watched { position: absolute; left: 0; right: 0; bottom: 0; height: 6px; background: rgba(0, 0, 0, 0.55); z-index: 3; }
+.rv-watched > span { display: block; height: 100%; background: #ff4d4f; }

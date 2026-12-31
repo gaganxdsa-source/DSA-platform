@@ -97,11 +97,13 @@ export class SeedService {
   }
 
   #buildLessons() {
-    const counters = {};
-    return lessons.map(([folder, title, kind = 'video', zip, file]) => {
-      counters[folder] = (counters[folder] || 0) + 1;
-      const slug = folder.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-      return { key: `${slug}-${counters[folder]}`, folder, title, kind, zip, file, order: counters[folder] };
+    const orders = {};
+    const numbers = {};
+    return lessons.map(([folder, title, kind = 'video', zip, file, section = folder]) => {
+      orders[folder] = (orders[folder] || 0) + 1;
+      numbers[section] = (numbers[section] || 0) + 1;
+      const slug = section.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+      return { key: `${slug}-${numbers[section]}`, folder, title, kind, zip, file, order: orders[folder] };
     });
   }
 

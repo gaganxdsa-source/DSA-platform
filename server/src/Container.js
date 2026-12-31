@@ -111,7 +111,7 @@ export class Container {
 
     this.codeRunner = new CodeRunnerService();
     this.judgeService = new JudgeService(this.problemRepository, this.codeRunner, this.progressService);
-    this.mediaService = new MediaService(this.lessonRepository, this.config.courseDir, this.config.mediaCacheDir);
+    this.mediaService = new MediaService(this.lessonRepository, this.config.courseDir, this.config.mediaCacheDir, { 'System Design': this.config.systemDesignDir, 'Full Stack': this.config.fullStackDir, Linux: this.config.linuxDir, 'DBMS and SQL': this.config.sqlDir, 'AI at Work': this.config.aiWorkDir, 'Ticket to Merge': this.config.ticketDir, AWS: this.config.awsDir });
     this.pathService = new PathService(this.stepRepository, this.problemRepository, this.lessonRepository, this.progressService);
 
     this.dashboardService = new DashboardService({

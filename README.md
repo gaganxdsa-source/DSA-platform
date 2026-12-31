@@ -50,6 +50,8 @@ Other scripts: `npm run seed` (reseed content), `npm run seed:reset` (also wipe 
 | `ENABLE_CODE_RUNNER` | `false` switches Run / Submit off |
 | `CODE_RUNS_PER_MINUTE` | Run / Submit limit per user |
 | `COURSE_DIR` | Folder with your course videos (local use only) |
+| `FULL_STACK_DIR` | Folder with the Full Stack videos. Defaults to `Full Stack` next to `COURSE_DIR` (Drive > Full Stack) |
+| `SYSTEM_DESIGN_DIR` | Folder with the System Design videos. Defaults to `System Design` next to `COURSE_DIR` (Drive > System Design) |
 
 ## Put it on GitHub and deploy it on Render
 The repo already contains everything Render needs: `Dockerfile` (Node plus Python, g++ and a JDK for the code runner), `render.yaml` (the Render blueprint), `.dockerignore`, `.gitignore` and `server/.env.example`.

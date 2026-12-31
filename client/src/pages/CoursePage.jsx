@@ -7,10 +7,11 @@ import { ProgressBar } from '../components/common/ProgressBar.jsx';
 import { SearchBar } from '../components/common/SearchBar.jsx';
 import { SearchMatcher } from '../models/SearchMatcher.js';
 import { WatchList } from '../components/path/WatchList.jsx';
+import { ResumeStore } from '../models/ResumeStore.js';
 
 const FOCUS = ['Recursion', 'Backtracking', 'Dynamic Programming'];
 
-/** Your downloaded lectures, grouped by topic and playable right here. */
+/** A course's lectures, grouped by topic and playable right here. `scope` is 'dsa' (default) or 'sysdesign'. */
 export class CoursePage extends BasePage {
   state = { ...this.state, search: '' };
 
@@ -34,6 +35,7 @@ export class CoursePage extends BasePage {
     const lessons = folder.lessons.filter((lesson) => matcher.matches(lesson.title, folder.name));
     if (!lessons.length) return null;
     if (matcher.active) open = true;
+    if (ResumeStore.openAmong(lessons.map((lesson) => lesson.key))) open = true;
     const items = lessons.map((lesson) => ({ lessonKey: lesson.key, title: lesson.title, focus: '', kind: lesson.kind, done: lesson.done }));
     return (
       <Card key={folder.name} title={folder.name} subtitle={`${folder.doneCount} of ${folder.lessons.length} done`}>
@@ -47,16 +49,23 @@ export class CoursePage extends BasePage {
   }
 
   renderContent() {
-    const { folders } = this.state;
+    const scope = this.props.scope || 'dsa';
+    const ownFolder = { sysdesign: 'System Design', fullstack: 'Full Stack', linux: 'Linux', sql: 'DBMS and SQL', aiwork: 'AI at Work', aws: 'AWS', onjob: 'Ticket to Merge' }[scope];
+    const isDesign = Boolean(ownFolder);
+    const folders = this.state.folders.filter((folder) => (isDesign ? folder.name === ownFolder : !['System Design', 'Full Stack', 'Linux', 'DBMS and SQL', 'AI at Work', 'AWS', 'Ticket to Merge'].includes(folder.name)));
     const focus = FOCUS.map((name) => folders.find((folder) => folder.name === name)).filter(Boolean);
     const others = folders.filter((folder) => !FOCUS.includes(folder.name));
 
     return (
       <>
-        <PageHeader title="My course" subtitle="All your lectures in one place. Press Watch to play any video right here." />
+        <PageHeader title={scope === 'onjob' ? 'On the Job course' : scope === 'aws' ? 'AWS course' : scope === 'aiwork' ? 'AI at Work course' : scope === 'sql' ? 'DBMS & SQL course' : scope === 'linux' ? 'Linux course' : scope === 'fullstack' ? 'Full Stack course' : isDesign ? 'System Design course' : 'DSA course'} subtitle="All the lectures of this course in one place. Press Watch to play any video right here." />
         {this.renderNotice()}
         <SearchBar value={this.state.search} onChange={(search) => this.setState({ search })} placeholder="Search every lecture by name" />
 
+        {isDesign ? (
+          <div className="stack">{folders.map((folder) => this.renderFolder(folder, true))}</div>
+        ) : (
+          <>
         <Card className="card-highlight">
           <div className="row-between">
             <div>
@@ -75,12 +84,17 @@ export class CoursePage extends BasePage {
         <h2 className="section-title">Other topics (revise if time allows)</h2>
         <div className="stack">{others.map((folder) => this.renderFolder(folder, false))}</div>
 
+          </>
+        )}
+
+        {!isDesign && (
         <Card className="card-note">
           <p>
             <strong>About the DP videos.</strong> They are stored inside zip files in your Drive. The app unpacks a video the first time you play it, which can take up to a
             minute. After that it plays instantly. Unpacked copies live in <code>server/.media-cache</code>, safe to delete any time.
           </p>
         </Card>
+        )}
       </>
     );
   }

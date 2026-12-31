@@ -5,6 +5,9 @@ import { Formatter } from '../../models/Formatter.js';
 import { Loader } from '../common/Loader.jsx';
 import { AppIcon } from '../common/AppIcon.jsx';
 import { notifications } from '../../services/NotificationService.js';
+import { ResumeStore } from '../../models/ResumeStore.js';
+import { WatchedLine } from './WatchedLine.jsx';
+import { YouTubePlayer } from './YouTubePlayer.jsx';
 
 const SPEEDS = [1, 1.25, 1.5, 2];
 
@@ -15,24 +18,143 @@ const SPEEDS = [1, 1.25, 1.5, 2];
 export class LessonPlayer extends Component {
   video = createRef();
 
-  state = { status: 'preparing', error: null, parts: null, activePart: 0, partDone: false, speed: 1 };
+  stage = createRef();
+
+  /** Where this lecture was left (seconds and whether it was playing), read once when the player opens. */
+  resume = ResumeStore.video(this.props.lessonKey);
+
+  lastSaved = 0;
+
+  state = { status: 'preparing', error: null, parts: null, activePart: 0, partDone: false, speed: 1, ended: false, fullscreen: false, time: 0, duration: 0, paused: true, muted: false, volume: 1, barVisible: true, speedMenu: false, youtube: null };
+
+  hideTimer = null;
+
+  /** The furthest point reached before this visit (0 to 1): the line under the video starts there. */
+  earlier = ResumeStore.progress(this.props.lessonKey);
 
   async componentDidMount() {
+    document.addEventListener('fullscreenchange', this.onFullscreenChange);
     try {
-      await api.media.prepare(this.props.lessonKey);
-      this.setState({ status: 'ready' });
+      const media = await api.media.prepare(this.props.lessonKey);
+      this.setState({ status: 'ready', youtube: media?.youtube || null });
     } catch (error) {
       this.setState({ status: 'error', error: error.message });
     }
   }
 
+  componentWillUnmount() {
+    document.removeEventListener('fullscreenchange', this.onFullscreenChange);
+    clearTimeout(this.hideTimer);
+    // Leaving the page (another sidebar tab, a refresh): keep the spot and whether it was playing.
+    this.saveSpot(true);
+  }
+
+  /** Remembers the current second. Called often, but only writes when it moved a little (or when forced). */
+  saveSpot(force = false) {
+    const element = this.video.current;
+    if (!element || !element.duration || this.state.ended) return;
+    if (!force && Math.abs(element.currentTime - this.lastSaved) < 2) return;
+    this.lastSaved = element.currentTime;
+    ResumeStore.saveVideo(this.props.lessonKey, element.currentTime, !element.paused);
+    ResumeStore.saveProgress(this.props.lessonKey, element.currentTime / element.duration);
+  }
+
+  onFullscreenChange = () => this.setState({ fullscreen: document.fullscreenElement === this.stage.current });
+
+  /** Fullscreen is done on the whole stage, which has its own control bar, so the Next button is on top of the film. */
+  toggleFullscreen = () => {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else this.stage.current?.requestFullscreen?.();
+  };
+
+  togglePlay = () => {
+    const video = this.video.current;
+    if (!video) return;
+    if (video.paused || video.ended) video.play().catch(() => {});
+    else video.pause();
+  };
+
+  seekTo = (seconds) => {
+    const video = this.video.current;
+    if (!video || !video.duration) return;
+    video.currentTime = Math.min(Math.max(0, seconds), video.duration);
+    this.setState({ time: video.currentTime });
+  };
+
+  onSeekInput = (event) => this.seekTo(Number(event.target.value));
+
+  toggleMute = () => {
+    const video = this.video.current;
+    video.muted = !video.muted;
+    this.setState({ muted: video.muted });
+  };
+
+  onVolumeInput = (event) => {
+    const video = this.video.current;
+    video.volume = Number(event.target.value);
+    video.muted = video.volume === 0;
+    this.setState({ volume: video.volume, muted: video.muted });
+  };
+
+  /** The control bar shows on any mouse move and hides again after a moment while the video plays. */
+  showBar = () => {
+    clearTimeout(this.hideTimer);
+    if (!this.state.barVisible) this.setState({ barVisible: true });
+    this.hideTimer = setTimeout(() => {
+      if (this.video.current && !this.video.current.paused) this.setState({ barVisible: false });
+    }, 2800);
+  };
+
+  onKey = (event) => {
+    if (event.target.tagName === 'INPUT' && event.target.type === 'range') return;
+    const video = this.video.current;
+    const keys = {
+      ' ': () => this.togglePlay(),
+      k: () => this.togglePlay(),
+      f: () => this.toggleFullscreen(),
+      m: () => this.toggleMute(),
+      ArrowRight: () => this.seekTo(video.currentTime + 5),
+      ArrowLeft: () => this.seekTo(video.currentTime - 5),
+    };
+    const action = keys[event.key];
+    if (!action) return;
+    event.preventDefault();
+    action();
+    this.showBar();
+  };
+
+  onEnded = () => {
+    ResumeStore.saveProgress(this.props.lessonKey, 1);
+    ResumeStore.clearVideo(this.props.lessonKey);
+    this.setState({ ended: true });
+    this.props.onFinished?.();
+  };
+
+  goNext = () => {
+    if (document.fullscreenElement) document.exitFullscreen();
+    this.props.onNext?.();
+  };
+
   onLoaded = () => {
-    this.setState({ parts: new VideoParts(this.video.current.duration) });
+    const element = this.video.current;
+    const parts = new VideoParts(element.duration);
+    const saved = this.resume;
+    let activePart = 0;
+    if (saved && saved.t > 3 && saved.t < element.duration - 3) {
+      element.currentTime = saved.t;
+      this.lastSaved = saved.t;
+      if (parts.isSplit) activePart = Math.max(0, parts.parts.findIndex((part) => saved.t >= part.start && saved.t < part.end));
+      // It was playing when the student left: carry on playing.
+      if (saved.playing) element.play().catch(() => {});
+    }
+    this.setState({ parts, activePart, duration: element.duration });
   };
 
   onTime = () => {
     const { parts, activePart } = this.state;
     const element = this.video.current;
+    this.saveSpot();
+    if (element) this.setState({ time: element.currentTime });
     if (!parts || !element || !parts.isSplit) return;
     const part = parts.parts[activePart];
     if (element.currentTime >= part.end - 0.3 && activePart < parts.parts.length - 1 && !this.state.partDone) {
@@ -76,8 +198,10 @@ export class LessonPlayer extends Component {
 
   setSpeed = (speed) => {
     this.video.current.playbackRate = speed;
-    this.setState({ speed });
+    this.setState({ speed, speedMenu: false });
   };
+
+  toggleSpeedMenu = () => this.setState((state) => ({ speedMenu: !state.speedMenu }));
 
   renderParts() {
     const { parts, activePart, partDone } = this.state;
@@ -105,8 +229,11 @@ export class LessonPlayer extends Component {
   }
 
   render() {
-    const { lessonKey, title, onFinished } = this.props;
-    const { status, error, speed } = this.state;
+    const { lessonKey, title, onNext, nextLabel, autoPlay } = this.props;
+    const { status, error, speed, ended, fullscreen, time, duration, paused, muted, volume, barVisible, speedMenu } = this.state;
+    const left = duration - time;
+    // Like Netflix: the Next button shows for the last 15 seconds and stays after the end.
+    const showNext = Boolean(onNext) && (ended || (duration > 30 && left <= 15 && left > 0));
 
     if (status === 'preparing') return <Loader label="Getting the video ready. The first time can take up to a minute for the DP zips..." />;
     if (status === 'error') {
@@ -117,19 +244,83 @@ export class LessonPlayer extends Component {
       );
     }
 
+    if (this.state.youtube) {
+      return <YouTubePlayer videoId={this.state.youtube} lessonKey={lessonKey} title={title} onNext={onNext} nextLabel={nextLabel} autoPlay={autoPlay} onFinished={this.props.onFinished} />;
+    }
+
     return (
       <div className="player">
-        <video
-          ref={this.video}
-          className="player-video"
-          src={api.media.url(lessonKey)}
-          controls
-          preload="metadata"
-          aria-label={title}
-          onLoadedMetadata={this.onLoaded}
-          onTimeUpdate={this.onTime}
-          onEnded={() => onFinished?.()}
-        />
+        <div
+          className={`player-stage ${fullscreen ? 'is-fullscreen' : ''} ${barVisible || paused ? 'bar-on' : 'bar-off'}`}
+          ref={this.stage}
+          tabIndex={0}
+          onKeyDown={this.onKey}
+          onMouseMove={this.showBar}
+        >
+          <video
+            ref={this.video}
+            className="player-video"
+            src={api.media.url(lessonKey)}
+            autoPlay={Boolean(autoPlay)}
+            preload="metadata"
+            aria-label={title}
+            onLoadedMetadata={this.onLoaded}
+            onTimeUpdate={this.onTime}
+            onPlay={() => {
+              if (ended) this.setState({ ended: false });
+              this.setState({ paused: false });
+              this.showBar();
+              this.saveSpot(true);
+            }}
+            onPause={() => {
+              this.setState({ paused: true, barVisible: true });
+              this.saveSpot(true);
+            }}
+            onSeeking={() => ended && this.setState({ ended: false })}
+            onEnded={this.onEnded}
+            onClick={this.togglePlay}
+          />
+          {showNext && (
+            <button type="button" className="player-next" onClick={this.goNext}>
+              {nextLabel || 'Next'} <AppIcon name="next" />
+            </button>
+          )}
+          <div className="player-bar" onClick={(event) => event.stopPropagation()}>
+            <input className="player-seek" type="range" min="0" max={duration || 0} step="0.1" value={Math.min(time, duration || 0)} onChange={this.onSeekInput} aria-label="Seek" style={{ '--seek': `${duration ? (time / duration) * 100 : 0}%` }} />
+            <div className="player-row">
+              <button type="button" className="player-btn" onClick={this.togglePlay} aria-label={paused ? 'Play' : 'Pause'}>
+                <AppIcon name={paused ? 'play' : 'pause'} />
+              </button>
+              <button type="button" className="player-btn" onClick={this.toggleMute} aria-label={muted ? 'Unmute' : 'Mute'}>
+                <AppIcon name={muted || volume === 0 ? 'mute' : 'volume'} />
+              </button>
+              <input className="player-volume" type="range" min="0" max="1" step="0.05" value={muted ? 0 : volume} onChange={this.onVolumeInput} aria-label="Volume" />
+              <span className="player-time">{Formatter.clock(time)} / {Formatter.clock(duration)}</span>
+              <span className="player-spacer" />
+              <span className="player-speed">
+                {speedMenu && (
+                  <span className="player-speed-menu" role="menu">
+                    {SPEEDS.map((value) => (
+                      <button key={value} type="button" role="menuitemradio" aria-checked={value === speed} className={value === speed ? 'is-on' : ''} onClick={() => this.setSpeed(value)}>
+                        {value}x
+                      </button>
+                    ))}
+                  </span>
+                )}
+                <button type="button" className="player-btn player-speed-btn" onClick={this.toggleSpeedMenu} aria-label="Playback speed" aria-expanded={speedMenu} title="Playback speed">
+                  {speed}x
+                </button>
+              </span>
+              <button type="button" className="player-btn" onClick={this.takeScreenshot} disabled={this.state.saving} aria-label="Screenshot" title="Save this frame to your Screenshots">
+                <AppIcon name="camera" />
+              </button>
+              <button type="button" className="player-btn" onClick={this.toggleFullscreen} aria-label={fullscreen ? 'Exit full screen' : 'Full screen'} title={fullscreen ? 'Exit full screen (f)' : 'Full screen (f)'}>
+                <AppIcon name={fullscreen ? 'exitFullscreen' : 'fullscreen'} />
+              </button>
+            </div>
+          </div>
+        </div>
+        <WatchedLine fraction={Math.max(this.earlier, ended ? 1 : 0, duration ? time / duration : 0)} />
         <div className="chip-row">
           <span className="muted">Speed</span>
           {SPEEDS.map((value) => (

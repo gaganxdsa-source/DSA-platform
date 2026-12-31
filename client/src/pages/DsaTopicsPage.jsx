@@ -5,7 +5,7 @@ import { PageHeader } from '../components/common/PageHeader.jsx';
 import { ProgressBar } from '../components/common/ProgressBar.jsx';
 import { SearchBar } from '../components/common/SearchBar.jsx';
 import { SearchMatcher } from '../models/SearchMatcher.js';
-import { StudyOrder } from '../models/StudyOrder.js';
+import { StudyOrder, Courses } from '../models/StudyOrder.js';
 import { AppIcon } from '../components/common/AppIcon.jsx';
 
 /** Every DSA topic in one place. Pick one to start (or carry on with) its course. */
@@ -40,7 +40,7 @@ export class DsaTopicsPage extends BasePage {
 
   renderContent() {
     const matcher = new SearchMatcher(this.state.search);
-    const shown = this.state.tracks.filter((track) => matcher.matches(track.title, track.tagline, track.sections.map((section) => section.title).join(' ')));
+    const shown = Courses.dsa(this.state.tracks).filter((track) => matcher.matches(track.title, track.tagline, track.sections.map((section) => section.title).join(' ')));
     return (
       <>
         <PageHeader title="DSA Topics" subtitle="Study the topics in this order, top to bottom. Each one is a road trip, one small section at a time." />

@@ -16,7 +16,7 @@ export class VideoModal extends Component {
   };
 
   render() {
-    const { section, onClose } = this.props;
+    const { section, next, onPlayNext, onClose } = this.props;
     return (
       <div className="rv-overlay" onClick={onClose} role="dialog" aria-modal="true">
         <div className="rv-modal" onClick={(event) => event.stopPropagation()}>
@@ -24,7 +24,15 @@ export class VideoModal extends Component {
             <strong>{section.title}</strong>
             <button type="button" className="btn btn-small" onClick={onClose}>Close</button>
           </div>
-          <LessonPlayer lessonKey={section.lessonKey} title={section.title} onFinished={() => {}} />
+          <LessonPlayer
+            key={section.lessonKey}
+            lessonKey={section.lessonKey}
+            title={section.title}
+            autoPlay={Boolean(this.props.autoPlay)}
+            onFinished={() => {}}
+            onNext={next ? () => onPlayNext(next, true) : undefined}
+            nextLabel={next ? `Next: ${next.title}` : undefined}
+          />
         </div>
       </div>
     );

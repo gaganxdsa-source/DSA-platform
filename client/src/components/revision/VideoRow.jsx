@@ -1,6 +1,7 @@
 import { Component, createRef } from 'react';
 import { VideoThumb } from './VideoThumb.jsx';
 import { AppIcon } from '../common/AppIcon.jsx';
+import { ResumeStore } from '../../models/ResumeStore.js';
 
 /** One Netflix-style row: a title and a horizontal strip of video tiles that slides left and right. */
 export class VideoRow extends Component {
@@ -9,6 +10,17 @@ export class VideoRow extends Component {
   slide(direction) {
     const strip = this.strip.current;
     if (strip) strip.scrollBy({ left: direction * strip.clientWidth * 0.85, behavior: 'smooth' });
+  }
+
+  /** Netflix-style red line along the bottom of the thumbnail: how much of this video was watched earlier. */
+  renderWatched(section) {
+    const percent = Math.round(ResumeStore.progress(section.lessonKey) * 100);
+    if (percent <= 0) return null;
+    return (
+      <span className="rv-watched" title={percent >= 100 ? 'Watched' : `${percent}% watched`} role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent} aria-label="Watched so far">
+        <span style={{ width: `${percent}%` }} />
+      </span>
+    );
   }
 
   renderTile(section, index) {
@@ -25,6 +37,7 @@ export class VideoRow extends Component {
           <VideoThumb lessonKey={section.lessonKey} />
           <span className="rv-num">{index + 1}</span>
           <span className="rv-play"><AppIcon name="play" /></span>
+          {this.renderWatched(section)}
         </span>
         <span className="rv-name">{section.title}</span>
         <span className="rv-sub">{section.focus}</span>

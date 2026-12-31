@@ -6,9 +6,10 @@ import {
   QuestionCircleOutlined, RiseOutlined, RocketOutlined, ShareAltOutlined, SortAscendingOutlined, StarOutlined,
   SwapOutlined, TableOutlined, ThunderboltOutlined, TrophyOutlined, UnorderedListOutlined, VideoCameraOutlined,
   RetweetOutlined, RollbackOutlined, DeploymentUnitOutlined, WarningOutlined, EnvironmentOutlined, PauseOutlined, ReloadOutlined, ArrowLeftOutlined, ArrowRightOutlined,
-  EditOutlined, CameraOutlined, DeleteOutlined, ReadOutlined, SearchOutlined, BranchesOutlined,
+  EditOutlined, ClusterOutlined, ConsoleSqlOutlined, RobotOutlined, CameraOutlined, DeleteOutlined, ReadOutlined, SearchOutlined, BranchesOutlined,
   FullscreenOutlined, FullscreenExitOutlined,
   DownOutlined, StarFilled, EyeOutlined, EyeInvisibleOutlined, LogoutOutlined, UserOutlined,
+  SoundOutlined, MutedOutlined, CloudOutlined,
 } from '@ant-design/icons';
 
 /** The one place that says which Ant Design icon stands for what in the app. */
@@ -25,6 +26,13 @@ export class AppIcons {
     quiz: QuestionCircleOutlined,
     flashcards: CreditCardOutlined,
     course: VideoCameraOutlined,
+    sysdesign: ClusterOutlined,
+    fullstack: CodeOutlined,
+    linux: ConsoleSqlOutlined,
+    sql: DatabaseOutlined,
+    aiwork: RobotOutlined,
+    aws: CloudOutlined,
+    onjob: BranchesOutlined,
     menu: MenuOutlined,
     back: LeftOutlined,
     play: CaretRightOutlined,
@@ -34,6 +42,8 @@ export class AppIcons {
     warning: WarningOutlined,
     goal: AimOutlined,
     star: StarOutlined,
+    volume: SoundOutlined,
+    mute: MutedOutlined,
     camera: CameraOutlined,
     delete: DeleteOutlined,
     bookmark: StarOutlined,
@@ -85,6 +95,17 @@ export class AppIcons {
     recursion: RetweetOutlined,
     backtracking: RollbackOutlined,
     dp: DeploymentUnitOutlined,
+    sysdesign: ClusterOutlined,
+    casefiles: SearchOutlined,
+    lld: BuildOutlined,
+    ailab: RobotOutlined,
+    fullstack: CodeOutlined,
+    linux: ConsoleSqlOutlined,
+    sql: DatabaseOutlined,
+    dbchoice: AimOutlined,
+    aiwork: RobotOutlined,
+    aws: CloudOutlined,
+    onjob: BranchesOutlined,
   };
 
   static named(name) {

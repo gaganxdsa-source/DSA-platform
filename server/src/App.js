@@ -24,7 +24,12 @@ export class App {
   configureMiddleware() {
     // Behind Render's proxy: trust it so secure cookies and rate limits see the real client.
     if (this.config.isProduction) this.express.set('trust proxy', 1);
-    this.express.use(helmet({ contentSecurityPolicy: false, crossOriginResourcePolicy: { policy: 'same-site' } }));
+    this.express.use(helmet({
+        contentSecurityPolicy: false,
+        crossOriginResourcePolicy: { policy: 'same-site' },
+        // YouTube's embedded player refuses to play (error 153) when the page sends no referrer.
+        referrerPolicy: { policy: 'strict-origin-when-cross-origin' },
+      }));
     this.express.use(cors({ origin: this.config.clientOrigins, credentials: true }));
     this.express.use(express.json({ limit: '1mb' }));
     this.express.use(new RequestLogger(this.logger).middleware());

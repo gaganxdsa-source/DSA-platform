@@ -1,5 +1,17 @@
 import { createReadStream } from 'node:fs';
+import { pipeline } from 'node:stream';
 import { BaseController } from '../core/BaseController.js';
+
+/**
+ * Sends a file to the response. Videos in Google Drive are downloaded lazily, so a read can
+ * time out (ETIMEDOUT) or the viewer can close the tab mid-stream. pipeline() handles both
+ * and destroys the response, so the error is logged instead of crashing the whole API.
+ */
+const sendFile = (res, file, options = {}) => {
+  pipeline(createReadStream(file, options), res, (error) => {
+    if (error && error.code !== 'ERR_STREAM_PREMATURE_CLOSE') console.warn(`[media] stream stopped (${error.code || error.message}): ${file}`);
+  });
+};
 
 export class MediaController extends BaseController {
   constructor(mediaService) {
@@ -9,8 +21,11 @@ export class MediaController extends BaseController {
 
   /** Extracts from a zip if needed; the client calls this before setting the video src. */
   async prepare(req, res) {
+    // Uploaded to YouTube: nothing to extract, the page plays it with the embedded player.
+    const youtube = await this.mediaService.youtubeId(req.params.key);
+    if (youtube) return this.ok(res, { ready: true, youtube });
     const { size, mime } = await this.mediaService.describe(req.params.key);
-    this.ok(res, { ready: true, size, mime });
+    return this.ok(res, { ready: true, size, mime });
   }
 
   /** Streams the file with HTTP Range support so the video can seek. */
@@ -20,7 +35,7 @@ export class MediaController extends BaseController {
 
     if (!range) {
       res.writeHead(200, { 'Content-Type': mime, 'Content-Length': size, 'Accept-Ranges': 'bytes' });
-      createReadStream(file).pipe(res);
+      sendFile(res, file);
       return;
     }
 
@@ -37,6 +52,6 @@ export class MediaController extends BaseController {
       'Content-Length': end - start + 1,
       'Accept-Ranges': 'bytes',
     });
-    createReadStream(file, { start, end }).pipe(res);
+    sendFile(res, file, { start, end });
   }
 }

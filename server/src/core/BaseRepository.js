@@ -28,7 +28,7 @@ export class BaseRepository {
   }
 
   updateOne(filter, update, options = {}) {
-    return this.model.findOneAndUpdate(filter, update, { new: true, ...options }).lean();
+    return this.model.findOneAndUpdate(filter, update, { returnDocument: 'after', ...options }).lean();
   }
 
   count(filter = {}) {

@@ -4,6 +4,7 @@ import path from 'node:path';
 import { promisify } from 'node:util';
 import { AppError } from '../errors/AppError.js';
 import { NotFoundError } from '../errors/NotFoundError.js';
+import { youtubeVideos } from '../seed/data/youtube.data.js';
 
 const run = promisify(execFile);
 const MIME = { '.mp4': 'video/mp4', '.pdf': 'application/pdf', '.jpg': 'image/jpeg', '.png': 'image/png' };
@@ -13,9 +14,11 @@ const MIME = { '.mp4': 'video/mp4', '.pdf': 'application/pdf', '.jpg': 'image/jp
  * entry inside a DP zip) so the browser can play it.
  */
 export class MediaService {
-  constructor(lessonRepository, courseDir, cacheDir) {
+  constructor(lessonRepository, courseDir, cacheDir, folderRoots = {}) {
     this.lessonRepository = lessonRepository;
     this.courseDir = courseDir;
+    // A few folders live outside the DSA course folder, e.g. 'System Design'.
+    this.folderRoots = folderRoots;
     this.cacheDir = cacheDir;
     this.zipListings = new Map();
     this.extracting = new Map();
@@ -34,9 +37,15 @@ export class MediaService {
     return lesson;
   }
 
+  /** The YouTube video id for a lesson uploaded to the channel, or null when it only exists in the course folder. */
+  async youtubeId(key) {
+    const lesson = await this.#lesson(key);
+    return youtubeVideos[`${lesson.folder}|${lesson.title}`] || null;
+  }
+
   async #find(lesson) {
     const wanted = lesson.file ? MediaService.normalize(lesson.file) : MediaService.normalize(lesson.title, false);
-    const folder = path.join(this.courseDir, lesson.folder);
+    const folder = this.folderRoots[lesson.folder] || path.join(this.courseDir, lesson.folder);
     const extension = lesson.kind === 'pdf' ? '.pdf' : '.mp4';
 
     if (lesson.zip) {
@@ -69,7 +78,7 @@ export class MediaService {
     const lesson = await this.#lesson(key);
     const found = await this.#find(lesson).catch(() => null);
     if (!found) {
-      if (!existsSync(this.courseDir)) {
+      if (!existsSync(this.folderRoots[lesson.folder] ? path.dirname(this.folderRoots[lesson.folder]) : this.courseDir)) {
         throw new AppError("The course videos are kept on the owner's computer, so they can't be played on this website.", 404);
       }
       throw new NotFoundError('Course file');

@@ -15,4 +15,11 @@ export const dsaTracks = [
   { id: 'graphs', title: 'Graphs', icon: '🕸️', tagline: 'BFS, DFS, shortest paths and spanning trees.', colour: 'sun', folder: 'Graphs Part 1' },
   { id: 'advanced', title: 'Tries & Segment Trees', icon: '🧬', tagline: 'Prefix trees and fast range queries.', colour: 'coral', folder: 'Segment Trees' },
   { id: 'greedy', title: 'Greedy & Divide and Conquer', icon: '🎯', tagline: 'Pick the best now, or split the problem in half.', colour: 'sun', folder: 'Greedy' },
+  { id: 'sysdesign', title: 'System Design', icon: '🏗️', tagline: 'How real apps are built and scaled, from one server to millions of users.', colour: 'sky', folder: 'System Design' },
+  { id: 'fullstack', title: 'Full Stack', icon: '🧩', tagline: 'Modern full stack engineering: browser, APIs, data, auth, testing, deployment and AI. Video lessons made for this app.', colour: 'grape', folder: 'Full Stack' },
+  { id: 'linux', title: 'Linux', icon: '🐧', tagline: 'The full Linux course, from your first command to running servers. Video lessons made for this app.', colour: 'mint', folder: 'Linux' },
+  { id: 'sql', title: 'DBMS & SQL', icon: '🗄️', tagline: 'Databases from zero to interview level: tables, SQL queries, design, indexes, transactions, and how to choose the right database for a big project. Video lessons made for this app.', colour: 'sun', folder: 'DBMS and SQL' },
+  { id: 'aiwork', title: 'AI at Work', icon: '🤖', tagline: 'What every engineer should know about AI today: tools, agents, safety, cost and the skills that last. Video lessons made for this app.', colour: 'coral', folder: 'AI at Work' },
+  { id: 'aws', title: 'AWS', icon: '☁️', tagline: 'Amazon Web Services from basic to advanced: which service to pick, how to scale, and what it costs. Video lessons made for this app.', colour: 'sky', folder: 'AWS' },
+  { id: 'onjob', title: 'On the Job', icon: '🎫', tagline: 'Work like a developer: take a ticket in a code base you did not write and carry it to Done. Video lessons made for this app.', colour: 'sky', folder: 'Ticket to Merge' },
 ];

@@ -29,7 +29,7 @@ class ThumbQueue {
 export class VideoThumb extends Component {
   box = createRef();
 
-  state = { src: null, failed: false };
+  state = { src: null, poster: null, failed: false };
 
   componentDidMount() {
     this.gone = false;
@@ -53,8 +53,10 @@ export class VideoThumb extends Component {
     const { lessonKey } = this.props;
     ThumbQueue.request(async () => {
       try {
-        await api.media.prepare(lessonKey);
-        if (!this.gone) this.setState({ src: `${api.media.url(lessonKey)}#t=3` });
+        const media = await api.media.prepare(lessonKey);
+        if (this.gone) return;
+        if (media?.youtube) this.setState({ poster: `https://i.ytimg.com/vi/${media.youtube}/hqdefault.jpg` });
+        else this.setState({ src: `${api.media.url(lessonKey)}#t=3` });
       } catch {
         if (!this.gone) this.setState({ failed: true });
       }
@@ -62,9 +64,10 @@ export class VideoThumb extends Component {
   }
 
   render() {
-    const { src, failed } = this.state;
+    const { src, poster, failed } = this.state;
     return (
       <span className="rv-thumb" ref={this.box}>
+        {poster && !failed && <img className="rv-thumb-video" src={poster} alt="" loading="lazy" onError={() => this.setState({ failed: true })} />}
         {src && !failed && (
           <video className="rv-thumb-video" src={src} preload="metadata" muted playsInline tabIndex={-1} onError={() => this.setState({ failed: true })} />
         )}
